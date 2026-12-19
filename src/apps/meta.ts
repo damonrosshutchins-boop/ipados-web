@@ -1,4 +1,4 @@
-import type { AppId } from '../types';
+import type { AppId, HomeItem, WidgetKind } from '../types';
 
 export const APP_NAMES: Record<AppId, string> = {
   settings: 'Settings',
@@ -77,6 +77,39 @@ export const HOME_APPS: AppId[] = [
   'music',
   'settings',
 ];
+
+export const WIDGET_KINDS: WidgetKind[] = [
+  'clock',
+  'weather',
+  'calendar',
+  'batteries',
+  'photos',
+  'notes',
+];
+
+export const WIDGET_NAMES: Record<WidgetKind, string> = {
+  clock: 'Clock',
+  weather: 'Weather',
+  calendar: 'Calendar',
+  batteries: 'Batteries',
+  photos: 'Photos',
+  notes: 'Notes',
+};
+
+/** The app that opens when you tap a widget on the Home Screen. */
+export const WIDGET_APP: Record<WidgetKind, AppId> = {
+  clock: 'clock',
+  weather: 'weather',
+  calendar: 'calendar',
+  batteries: 'settings',
+  photos: 'photos',
+  notes: 'notes',
+};
+
+/** The default Home Screen: every app, in the original order. */
+export function defaultHomeItems(): HomeItem[] {
+  return HOME_APPS.map((id) => ({ id: `app-${id}`, type: 'app' as const, app: id }));
+}
 
 export const DOCK_APPS: AppId[] = [
   'safari',

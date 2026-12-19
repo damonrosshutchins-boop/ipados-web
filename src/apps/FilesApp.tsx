@@ -100,7 +100,7 @@ const ENTRIES: Entry[] = [
     kind: 'pdf',
     size: '184 KB',
     date: 'Today',
-    body: 'Tablet Manual (demo)\n\n1. Press the side button to wake the iPad.\n2. Swipe up on the lock screen to unlock.\n3. Tap the bottom bar to go Home.\n4. Drag up on the bottom bar to see open apps, then swipe a card up to close it.\n5. Tap ••• in an app for Split View.',
+    body: 'Tablet Manual (demo)\n\n1. Press the side button to wake the iPad.\n2. Swipe up on the lock screen to unlock.\n3. Tap the bottom bar to go Home.\n4. Drag up on the bottom bar to see open apps, then swipe a card up to close it.\n5. Tap ••• in an app for Split View.\n6. Tap Edit on the Home Screen to add widgets and move items.',
   },
 ];
 

@@ -34,10 +34,11 @@ npm run typecheck   # Type check only
 - **Lock screen**: Clock, widgets, notifications, flashlight, and passcode unlock. Wrong codes show an error.
 - **Home screen**: Three pages you can drag, swipe, or switch with the page dots:
   - **Today View**: Weather, Calendar, Batteries, and Photos widgets.
-  - **Home Screen**: App grid.
+  - **Home Screen**: App grid with widgets you can add, move, and remove in edit mode. Widgets: Clock, Weather, Calendar, Batteries, Photos, and Notes, each in Small and Medium sizes. Apps that do not fit stay in the App Library.
   - **App Library**: Apps grouped by category.
 - **Dock**: Eight apps, recent apps (optional), and a Search button.
 - **Multitasking**: Drag up on the Home bar at the bottom to see all open apps in the App Switcher. Swipe a card up or click its `×` to close an app. Tap the Home bar to go Home. Tap `•••` at the top of an app for Split View or Close.
+- **Home Screen widgets**: Tap **Edit** (or press and hold the Home Screen) to make items wiggle. Tap **Add Widget** to open the gallery and add Clock, Weather, Calendar, Batteries, Photos, or Notes in Small or Medium size. Drag items to move them, tap `−` to remove an item, and tap **Done** or press Esc to finish. Widgets show sample data from the apps. Tap a widget to open its app.
 - **Control Center** (click the top-right of the status bar): Airplane mode, Wi-Fi, Bluetooth, cellular, brightness, volume, music, rotation lock, Do Not Disturb, screen mirroring, Low Power Mode, flashlight, timer, calculator, and camera shortcuts.
 - **Notification Center** (click the top-left of the status bar): Notifications with Clear All and per-item dismiss. Click a notification to open its app.
 - **Spotlight** (Dock Search): Finds apps, notes, settings panes, and events.
@@ -69,14 +70,14 @@ npm run typecheck   # Type check only
 
 ### Not included
 
-This demo does not have real Apple services or most device hardware. It has no App Store installs, Siri, Apple Account or iCloud sync, Microphone, video recording, FaceTime, Phone, real push notifications, Face ID or Touch ID, home screen widgets, Slide Over, Stage Manager, or audio playback. Some features look like iOS but only show sample data.
+This demo does not have real Apple services or most device hardware. It has no App Store installs, Siri, Apple Account or iCloud sync, Microphone, video recording, FaceTime, Phone, real push notifications, Face ID or Touch ID, Slide Over, Stage Manager, or audio playback. Home Screen widgets show sample data and cannot be resized after you add them. Some features look like iOS but only show sample data.
 
 ## Data and privacy
 
 - Everything is a demo. It does not send data to Apple. Safari and Maps load real third-party websites in frames when you open them. Camera uses your device camera only after you allow it. The Messages live chat sends your chat name and messages to a free public MQTT test broker (HiveMQ) so other visitors can read them in real time.
 - Messages live chat is public. Anyone who finds the chat topic can read it, and names are not verified, so anyone can post with any name. The broker keeps recent messages for up to 12 hours. Do not share private information in the live chat.
 - Sign-in is a mock form. The password is never stored.
-- Notes, events, demo Messages chats, Reminders, the Freeform sketch, camera photos (up to 8, scaled down to 1024 px), your chat name and random chat ID, account details, settings, and notifications are kept in your browser with `localStorage` under the key `ipados-web-state-v1`. Live chat messages are not stored in your browser.
+- Notes, events, demo Messages chats, Reminders, the Freeform sketch, camera photos (up to 8, scaled down to 1024 px), your chat name and random chat ID, account details, settings, the Home Screen layout (apps and widgets), and notifications are kept in your browser with `localStorage` under the key `ipados-web-state-v1`. Live chat messages are not stored in your browser.
 - Mail, Files, Stocks, and App Store use sample data that is not saved.
 - To erase everything, open **Settings → General → Transfer or Reset iPad → Erase All Content and Settings**, or clear site data in your browser.
 
@@ -101,8 +102,9 @@ src/
   hooks.ts           Time, media query, and date helpers
   wallpapers.ts      CSS-gradient wallpapers
   icons.tsx          SVG icon set
-  components/        Setup, Lock, Home, Dock, StatusBar, Control Center,
-                     Notification Center, Spotlight, App Switcher, AppShell, UI
+  components/        Setup, Lock, Home, Home widgets, Widget gallery, Dock,
+                     StatusBar, Control Center, Notification Center, Spotlight,
+                     App Switcher, AppShell, UI
   apps/              The 19 apps and their metadata
   styles/            base.css (system UI), apps.css, and more-apps.css (app styles)
 ```

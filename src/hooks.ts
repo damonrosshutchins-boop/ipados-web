@@ -20,7 +20,14 @@ export function useMediaQuery(query: string): boolean {
     const onChange = () => setMatches(mql.matches);
     onChange();
     mql.addEventListener('change', onChange);
-    return () => mql.removeEventListener('change', onChange);
+    /* Some browsers and webviews fire resize more reliably than media query changes. */
+    window.addEventListener('resize', onChange);
+    window.addEventListener('orientationchange', onChange);
+    return () => {
+      mql.removeEventListener('change', onChange);
+      window.removeEventListener('resize', onChange);
+      window.removeEventListener('orientationchange', onChange);
+    };
   }, [query]);
   return matches;
 }

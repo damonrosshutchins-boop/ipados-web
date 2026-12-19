@@ -11,11 +11,15 @@ import {
 import type {
   AppId,
   AppOrSystem,
+  HomeItem,
   OSNotification,
   OSState,
   Phase,
+  WidgetKind,
+  WidgetSize,
 } from './types';
 import { dateKey, uid } from './hooks';
+import { defaultHomeItems, WIDGET_KINDS } from './apps/meta';
 
 export const STORAGE_KEY = 'ipados-web-state-v1';
 export const OS_VERSION = 1;
@@ -97,6 +101,7 @@ export function createDefaultState(): OSState {
           '• Pull down from the top-left corner for Notification Center.\n' +
           '• Open Settings to change the wallpaper, theme, passcode, and more.\n' +
           '• Drag up from the bottom bar to see all open apps. Swipe a card up or click × to close an app.\n' +
+          '• Tap Edit (or press and hold) on the Home Screen to add widgets. Drag items to move them.\n' +
           '• Press the ••• button at the top of an app for Split View and the App Switcher.\n\n' +
           'Your notes, settings, and photos stay in this browser.',
         updatedAt: todayStamp(),
@@ -210,6 +215,7 @@ export function createDefaultState(): OSState {
       },
     ],
     recentApps: [],
+    homeItems: defaultHomeItems(),
   };
 }
 
@@ -243,6 +249,38 @@ function isRecord(v: unknown): v is Record<string, unknown> {
 
 function clampNum(v: unknown, fallback: number, min: number, max: number): number {
   return typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : fallback;
+}
+
+const MAX_HOME_ITEMS = 60;
+const MAX_WIDGETS = 12;
+
+/** Keep valid apps and widgets, in order. Missing or broken data falls back to the default layout. */
+function sanitizeHomeItems(v: unknown, fallback: HomeItem[]): HomeItem[] {
+  if (!Array.isArray(v)) return fallback;
+  const out: HomeItem[] = [];
+  const seen = new Set<string>();
+  let widgets = 0;
+  for (const raw of v) {
+    if (out.length >= MAX_HOME_ITEMS) break;
+    if (!isRecord(raw) || typeof raw.id !== 'string') continue;
+    if (raw.type === 'app' && APP_IDS.includes(raw.app as AppId)) {
+      const id = `app-${raw.app as string}`;
+      if (seen.has(id)) continue;
+      seen.add(id);
+      out.push({ id, type: 'app', app: raw.app as AppId });
+    } else if (
+      raw.type === 'widget' &&
+      WIDGET_KINDS.includes(raw.kind as WidgetKind) &&
+      (raw.size === 'small' || raw.size === 'medium') &&
+      widgets < MAX_WIDGETS &&
+      !seen.has(raw.id)
+    ) {
+      widgets += 1;
+      seen.add(raw.id);
+      out.push({ id: raw.id, type: 'widget', kind: raw.kind as WidgetKind, size: raw.size as WidgetSize });
+    }
+  }
+  return out;
 }
 
 /** Merge saved data over defaults, and drop fields with the wrong shape. */
@@ -379,6 +417,7 @@ function sanitizeState(parsed: Partial<OSState>, base: OSState): OSState {
   merged.recentApps = Array.isArray(p.recentApps)
     ? (p.recentApps.filter((a) => APP_IDS.includes(a as AppId)) as AppId[]).slice(0, APP_IDS.length)
     : base.recentApps;
+  merged.homeItems = sanitizeHomeItems(p.homeItems, base.homeItems);
   return merged;
 }
 
@@ -436,6 +475,13 @@ interface OSContextValue {
   finishSetup: () => void;
   setSplitApp: (id: AppId | null) => void;
   closeApp: (id: AppId) => void;
+
+  /** Add a widget to the front of the Home Screen (top-left). */
+  addHomeWidget: (kind: WidgetKind, size: WidgetSize) => void;
+  removeHomeItem: (id: string) => void;
+  /** Move item `id` before or after `targetId` in the Home Screen order. */
+  moveHomeItem: (id: string, targetId: string, placeAfter: boolean) => void;
+  resetHomeLayout: () => void;
 
   toggleCC: () => void;
   toggleNC: () => void;
@@ -612,6 +658,39 @@ export function OSProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const addHomeWidget = useCallback((kind: WidgetKind, size: WidgetSize) => {
+    setState((s) => {
+      const widgets = s.homeItems.filter((it) => it.type === 'widget').length;
+      if (widgets >= MAX_WIDGETS || s.homeItems.length >= MAX_HOME_ITEMS) return s;
+      const item: HomeItem = { id: uid('w'), type: 'widget', kind, size };
+      return { ...s, homeItems: [item, ...s.homeItems] };
+    });
+  }, []);
+
+  const removeHomeItem = useCallback((id: string) => {
+    setState((s) => ({ ...s, homeItems: s.homeItems.filter((it) => it.id !== id) }));
+  }, []);
+
+  const moveHomeItem = useCallback((id: string, targetId: string, placeAfter: boolean) => {
+    if (id === targetId) return;
+    setState((s) => {
+      const from = s.homeItems.findIndex((it) => it.id === id);
+      const target = s.homeItems.find((it) => it.id === targetId);
+      if (from < 0 || !target) return s;
+      const item = s.homeItems[from];
+      const rest = s.homeItems.filter((it) => it.id !== id);
+      const at = rest.findIndex((it) => it.id === targetId);
+      const insertAt = placeAfter ? at + 1 : at;
+      if (insertAt === from) return s;
+      rest.splice(insertAt, 0, item);
+      return { ...s, homeItems: rest };
+    });
+  }, []);
+
+  const resetHomeLayout = useCallback(() => {
+    setState((s) => ({ ...s, homeItems: defaultHomeItems() }));
+  }, []);
+
   const toggleCC = useCallback(() => {
     setUi((u) => ({ ...u, ccOpen: !u.ccOpen, ncOpen: false, spotlightOpen: false, switcherOpen: false }));
   }, []);
@@ -677,6 +756,10 @@ export function OSProvider({ children }: { children: ReactNode }) {
       finishSetup,
       setSplitApp,
       closeApp,
+      addHomeWidget,
+      removeHomeItem,
+      moveHomeItem,
+      resetHomeLayout,
       toggleCC,
       toggleNC,
       openSpotlight,
@@ -693,7 +776,8 @@ export function OSProvider({ children }: { children: ReactNode }) {
     [
       state, update, resetAll, ui.phase, ui.activeApp, ui.splitApp, ui.ccOpen, ui.ncOpen,
       ui.spotlightOpen, ui.switcherOpen, ui.lastLaunch, openApp, goHome, lock, unlock,
-      finishSetup, setSplitApp, closeApp, toggleCC, toggleNC, openSpotlight, closeSpotlight,
+      finishSetup, setSplitApp, closeApp, addHomeWidget, removeHomeItem, moveHomeItem,
+      resetHomeLayout, toggleCC, toggleNC, openSpotlight, closeSpotlight,
       openSwitcher, closeSwitcher, closeOverlays, notify, clearNotifications, dismissNotification,
       toast, toastMsg,
     ],

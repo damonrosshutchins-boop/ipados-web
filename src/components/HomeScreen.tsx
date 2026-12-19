@@ -6,14 +6,16 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react';
 import { useOS } from '../state';
-import { dateKey, formatDateLong, formatHHMM, parseDateKey, useNow } from '../hooks';
-import { APP_LIST, APP_NAMES, HOME_APPS } from '../apps/meta';
-import type { AppId } from '../types';
+import { dateKey, formatDateLong, formatHHMM, parseDateKey, useMediaQuery, useNow } from '../hooks';
+import { APP_LIST, APP_NAMES, WIDGET_APP, WIDGET_NAMES } from '../apps/meta';
+import type { AppId, HomeItem } from '../types';
 import { AppIcon } from './AppIcon';
 import { PhotoArt } from './PhotoArt';
 import { Dock } from './Dock';
+import { WidgetVisual } from './HomeWidgets';
+import { WidgetGallery } from './WidgetGallery';
 import { WEATHER_CITIES } from '../apps/weatherData';
-import { GridIcon, PencilIcon, SearchIcon } from '../icons';
+import { GridIcon, MinusIcon, PencilIcon, PlusIcon, SearchIcon } from '../icons';
 
 const PAGE_LABELS = ['Today View', 'Home Screen', 'App Library'];
 
@@ -26,6 +28,8 @@ export const LIBRARY_CATEGORIES: Array<{ name: string; apps: AppId[] }> = [
   { name: 'Utilities', apps: ['calculator', 'clock', 'appstore', 'tips'] },
   { name: 'System', apps: ['settings'] },
 ];
+
+/* ---------- Today View widgets ---------- */
 
 function WeatherWidget() {
   const city = WEATHER_CITIES[0];
@@ -148,17 +152,76 @@ function PhotosWidget() {
   );
 }
 
+/* ---------- Home Screen grid helpers ---------- */
+
 function DockLabel({ id }: { id: AppId }) {
   return <span className="app-label">{APP_NAMES[id]}</span>;
 }
 
+/** The grid cells an item takes: apps are 1x1, small widgets 2x2, medium widgets 4x2. */
+function itemCells(item: HomeItem, cols: number): { w: number; h: number } {
+  if (item.type === 'app') return { w: 1, h: 1 };
+  if (item.size === 'medium') return { w: Math.min(4, cols), h: 2 };
+  return { w: Math.min(2, cols), h: 2 };
+}
+
+/**
+ * Dense row-major packing that matches CSS grid-auto-flow: row dense.
+ * Returns the ids of the items that fit on the grid.
+ */
+function packHomeItems(items: HomeItem[], cols: number, rows: number): Set<string> {
+  const grid: boolean[][] = Array.from({ length: rows }, () => Array<boolean>(cols).fill(false));
+  const fit = new Set<string>();
+  for (const item of items) {
+    const { w, h } = itemCells(item, cols);
+    let placed = false;
+    for (let r = 0; r + h <= rows && !placed; r++) {
+      for (let c = 0; c + w <= cols && !placed; c++) {
+        let free = true;
+        for (let rr = r; rr < r + h && free; rr++) {
+          for (let cc = c; cc < c + w; cc++) {
+            if (grid[rr][cc]) {
+              free = false;
+              break;
+            }
+          }
+        }
+        if (free) {
+          for (let rr = r; rr < r + h; rr++) {
+            for (let cc = c; cc < c + w; cc++) grid[rr][cc] = true;
+          }
+          fit.add(item.id);
+          placed = true;
+        }
+      }
+    }
+  }
+  return fit;
+}
+
 export function HomeScreen() {
-  const { state, openApp, openSpotlight, openSwitcher } = useOS();
+  const { state, activeApp, openApp, openSpotlight, openSwitcher, removeHomeItem, moveHomeItem, toast } = useOS();
   const now = useNow(30000);
+  const narrow = useMediaQuery('(max-width: 760px)');
+  const tall = useMediaQuery('(min-height: 950px)');
+  const cols = narrow ? 4 : 5;
+  const rows = tall ? 6 : narrow ? 5 : 4;
+  const visible = packHomeItems(state.homeItems, cols, rows);
+  const hiddenCount = state.homeItems.length - visible.size;
+
   const scrollerRef = useRef<HTMLDivElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
   const [page, setPage] = useState(1);
   const pageRef = useRef(1);
   pageRef.current = page;
+
+  /* Edit mode (jiggle) and the widget gallery. */
+  const [editing, setEditing] = useState(false);
+  const editingRef = useRef(editing);
+  editingRef.current = editing;
+  const [galleryOpen, setGalleryOpen] = useState(false);
+  const [dragId, setDragId] = useState<string | null>(null);
+
   const dragRef = useRef<{
     id: number;
     startX: number;
@@ -173,6 +236,16 @@ export function HomeScreen() {
   /* The page a click or drag asked for while the scroller is still moving there. */
   const targetRef = useRef<number | null>(null);
   const settleTimerRef = useRef<number | null>(null);
+
+  const longPressRef = useRef<{ timer: number; x: number; y: number } | null>(null);
+  const longPressFiredRef = useRef(false);
+  const reorderRef = useRef<{
+    pointerId: number;
+    id: string;
+    startX: number;
+    startY: number;
+    active: boolean;
+  } | null>(null);
 
   const clearTimer = (ref: { current: number | null }) => {
     if (ref.current) {
@@ -189,6 +262,13 @@ export function HomeScreen() {
       suppressClickRef.current = false;
       suppressTimerRef.current = null;
     }, 150);
+  };
+
+  const cancelLongPress = () => {
+    if (longPressRef.current) {
+      window.clearTimeout(longPressRef.current.timer);
+      longPressRef.current = null;
+    }
   };
 
   /* Finish a page move: turn scroll snapping back on at the target page. */
@@ -223,13 +303,39 @@ export function HomeScreen() {
       window.removeEventListener('resize', onResize);
       clearTimer(settleTimerRef);
       clearTimer(suppressTimerRef);
+      cancelLongPress();
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  /* Leave edit mode when an app opens. */
+  useEffect(() => {
+    if (activeApp) {
+      setEditing(false);
+      setGalleryOpen(false);
+    }
+  }, [activeApp]);
+
+  /* Esc closes the gallery first, then edit mode. */
+  useEffect(() => {
+    if (!editing && !galleryOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (galleryOpen) setGalleryOpen(false);
+      else setEditing(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [editing, galleryOpen]);
 
   const goToPage = (p: number) => {
     const el = scrollerRef.current;
     if (!el) return;
     const target = Math.max(0, Math.min(2, p));
+    if (target !== 1) {
+      setEditing(false);
+      setGalleryOpen(false);
+    }
     const want = el.clientWidth * target;
     setPage(target);
     targetRef.current = target;
@@ -248,6 +354,7 @@ export function HomeScreen() {
   const onScroll = () => {
     const el = scrollerRef.current;
     if (!el) return;
+    cancelLongPress();
     if (dragRef.current?.moved) return;
     const target = targetRef.current;
     if (target !== null) {
@@ -256,7 +363,13 @@ export function HomeScreen() {
       return;
     }
     const p = Math.round(el.scrollLeft / Math.max(1, el.clientWidth));
-    if (p !== pageRef.current && p >= 0 && p <= 2) setPage(p);
+    if (p !== pageRef.current && p >= 0 && p <= 2) {
+      if (p !== 1) {
+        setEditing(false);
+        setGalleryOpen(false);
+      }
+      setPage(p);
+    }
   };
 
   const lastPage = PAGE_LABELS.length - 1;
@@ -266,6 +379,7 @@ export function HomeScreen() {
      Touch screens swipe pages natively, and a swipe up opens the App Switcher. */
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     suppressClickRef.current = false;
+    if (editingRef.current) return;
     const el = scrollerRef.current;
     if (!el) return;
     if (e.pointerType === 'touch') {
@@ -290,6 +404,7 @@ export function HomeScreen() {
           openSwitcher();
         }
       } else if (up > 16 && up > Math.abs(dx)) {
+        cancelLongPress();
         d.vertical = true;
       }
       return;
@@ -298,11 +413,13 @@ export function HomeScreen() {
       if (up > 8 && up > Math.abs(dx)) {
         d.moved = true;
         d.vertical = true;
+        cancelLongPress();
         blockNextClick();
         return;
       }
       if (Math.abs(dx) < 8) return;
       d.moved = true;
+      cancelLongPress();
       suppressClickRef.current = true;
       targetRef.current = null;
       clearTimer(settleTimerRef);
@@ -328,6 +445,7 @@ export function HomeScreen() {
   const onPointerUp = (e: ReactPointerEvent<HTMLDivElement>) => {
     const d = dragRef.current;
     const el = scrollerRef.current;
+    cancelLongPress();
     if (!d || !el || d.id !== e.pointerId) return;
     dragRef.current = null;
     if (d.touch) {
@@ -358,6 +476,7 @@ export function HomeScreen() {
   const onPointerCancel = (e: ReactPointerEvent<HTMLDivElement>) => {
     const d = dragRef.current;
     const el = scrollerRef.current;
+    cancelLongPress();
     if (!d || !el || d.id !== e.pointerId) return;
     dragRef.current = null;
     if (!d.moved || d.vertical || d.touch) return;
@@ -373,8 +492,110 @@ export function HomeScreen() {
     }
   };
 
+  /* ---------- Home Screen long-press and drag-to-reorder ---------- */
+
+  const onGridPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (editingRef.current) {
+      const target = e.target as HTMLElement;
+      if (target.closest('.home-remove-btn')) return;
+      const itemEl = target.closest<HTMLElement>('.home-item');
+      const id = itemEl?.dataset.homeId;
+      if (!itemEl || !id) return;
+      reorderRef.current = {
+        pointerId: e.pointerId,
+        id,
+        startX: e.clientX,
+        startY: e.clientY,
+        active: false,
+      };
+      try {
+        gridRef.current?.setPointerCapture(e.pointerId);
+      } catch {
+        /* The pointer may no longer be active. */
+      }
+      return;
+    }
+    /* Press and hold on the grid to enter edit mode. */
+    cancelLongPress();
+    const startX = e.clientX;
+    const startY = e.clientY;
+    const timer = window.setTimeout(() => {
+      longPressRef.current = null;
+      longPressFiredRef.current = true;
+      setEditing(true);
+    }, 520);
+    longPressRef.current = { timer, x: startX, y: startY };
+  };
+
+  const onGridPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (editingRef.current) {
+      const r = reorderRef.current;
+      if (!r || r.pointerId !== e.pointerId) return;
+      if (!r.active) {
+        if (Math.hypot(e.clientX - r.startX, e.clientY - r.startY) < 7) return;
+        r.active = true;
+        setDragId(r.id);
+      }
+      const under = document.elementFromPoint(e.clientX, e.clientY) as HTMLElement | null;
+      const over = under?.closest<HTMLElement>('.home-item');
+      const targetId = over?.dataset.homeId;
+      if (!over || !targetId || targetId === r.id) return;
+      const rect = over.getBoundingClientRect();
+      const sameRow = e.clientY >= rect.top && e.clientY <= rect.bottom;
+      const placeAfter = sameRow
+        ? e.clientX > rect.left + rect.width / 2
+        : e.clientY > rect.top + rect.height / 2;
+      moveHomeItem(r.id, targetId, placeAfter);
+      return;
+    }
+    const lp = longPressRef.current;
+    if (lp && Math.hypot(e.clientX - lp.x, e.clientY - lp.y) > 8) cancelLongPress();
+  };
+
+  const finishGridPointer = (e: ReactPointerEvent<HTMLDivElement>) => {
+    cancelLongPress();
+    const r = reorderRef.current;
+    if (r && r.pointerId === e.pointerId) {
+      reorderRef.current = null;
+      setDragId(null);
+      try {
+        if (gridRef.current?.hasPointerCapture(e.pointerId)) gridRef.current.releasePointerCapture(e.pointerId);
+      } catch {
+        /* Ignore a pointer that is already gone. */
+      }
+    }
+  };
+
+  const onGridPointerUp = (e: ReactPointerEvent<HTMLDivElement>) => {
+    cancelLongPress();
+    if (longPressFiredRef.current) {
+      longPressFiredRef.current = false;
+      blockNextClick();
+    }
+    finishGridPointer(e);
+  };
+
+  const onGridPointerCancel = (e: ReactPointerEvent<HTMLDivElement>) => {
+    longPressFiredRef.current = false;
+    finishGridPointer(e);
+  };
+
+  const openFromHome = (id: AppId) => {
+    if (editingRef.current) return;
+    setEditing(false);
+    setGalleryOpen(false);
+    openApp(id);
+  };
+
+  const handleRemove = (item: HomeItem) => {
+    removeHomeItem(item.id);
+    if (item.type === 'app') toast(`${APP_NAMES[item.app]} removed from Home Screen`);
+    else toast(`${WIDGET_NAMES[item.kind]} widget removed`);
+  };
+
   return (
-    <div className="home-screen">
+    <div className={`home-screen${editing ? ' is-editing' : ''}`}>
       <div
         className="home-scroller"
         ref={scrollerRef}
@@ -409,19 +630,82 @@ export function HomeScreen() {
 
         {/* ---------- Home Screen ---------- */}
         <section className="home-page apps-page" aria-label="Home Screen">
-          <div className="apps-grid">
-            {HOME_APPS.map((id) => (
-              <button
-                key={id}
-                type="button"
-                className="home-app"
-                onClick={() => openApp(id)}
-                aria-label={`Open ${APP_NAMES[id]}`}
-              >
-                <AppIcon id={id} size={68} />
-                <DockLabel id={id} />
-              </button>
-            ))}
+          {state.homeItems.length === 0 && (
+            <div className="home-empty">
+              <p>Your Home Screen is empty.</p>
+              <p>Tap Edit, then Add Widget to place a widget. Apps stay in the App Library.</p>
+            </div>
+          )}
+          <div
+            className={`apps-grid${editing ? ' is-editing' : ''}`}
+            ref={gridRef}
+            onPointerDown={onGridPointerDown}
+            onPointerMove={onGridPointerMove}
+            onPointerUp={onGridPointerUp}
+            onPointerCancel={onGridPointerCancel}
+            onPointerLeave={cancelLongPress}
+            onLostPointerCapture={() => {
+              if (reorderRef.current) {
+                reorderRef.current = null;
+                setDragId(null);
+              }
+            }}
+          >
+            {state.homeItems.map((item) => {
+              if (!visible.has(item.id)) return null;
+              const cls = `home-item${item.type === 'widget' ? ` hw-item hw-item-${item.size}` : ''}${
+                dragId === item.id ? ' is-drag-source' : ''
+              }${editing ? ' is-editing' : ''}`;
+              if (item.type === 'app') {
+                return (
+                  <div key={item.id} data-home-id={item.id} className={cls}>
+                    <button
+                      type="button"
+                      className="home-app"
+                      onClick={() => openFromHome(item.app)}
+                      aria-label={`Open ${APP_NAMES[item.app]}`}
+                      tabIndex={editing ? -1 : 0}
+                    >
+                      <AppIcon id={item.app} size={68} />
+                      <DockLabel id={item.app} />
+                    </button>
+                    {editing && (
+                      <button
+                        type="button"
+                        className="home-remove-btn"
+                        onClick={() => handleRemove(item)}
+                        aria-label={`Remove ${APP_NAMES[item.app]} from Home Screen`}
+                      >
+                        <MinusIcon size={14} />
+                      </button>
+                    )}
+                  </div>
+                );
+              }
+              return (
+                <div key={item.id} data-home-id={item.id} className={cls}>
+                  <button
+                    type="button"
+                    className="hw-button"
+                    onClick={() => openFromHome(WIDGET_APP[item.kind])}
+                    aria-label={`Open ${WIDGET_NAMES[item.kind]} widget`}
+                    tabIndex={editing ? -1 : 0}
+                  >
+                    <WidgetVisual kind={item.kind} size={item.size} />
+                  </button>
+                  {editing && (
+                    <button
+                      type="button"
+                      className="home-remove-btn"
+                      onClick={() => handleRemove(item)}
+                      aria-label={`Remove ${WIDGET_NAMES[item.kind]} widget`}
+                    >
+                      <MinusIcon size={14} />
+                    </button>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </section>
 
@@ -457,6 +741,41 @@ export function HomeScreen() {
           </div>
         </section>
       </div>
+
+      {page === 1 && (
+        <div className={`home-edit-ui${editing ? ' is-editing' : ''}`}>
+          {editing && (
+            <button type="button" className="home-edit-pill" onClick={() => setGalleryOpen(true)}>
+              <PlusIcon size={15} />
+              <span>Add Widget</span>
+            </button>
+          )}
+          <button
+            type="button"
+            className={`home-edit-pill${editing ? ' done' : ''}`}
+            onClick={() => setEditing((v) => !v)}
+          >
+            {editing ? (
+              <span>Done</span>
+            ) : (
+              <>
+                <PencilIcon size={14} />
+                <span>Edit</span>
+              </>
+            )}
+          </button>
+        </div>
+      )}
+
+      {page === 1 && editing && hiddenCount > 0 && (
+        <div className="home-hidden-note" role="status">
+          {hiddenCount === 1
+            ? '1 item does not fit on this page. Apps stay in the App Library.'
+            : `${hiddenCount} items do not fit on this page. Apps stay in the App Library.`}
+        </div>
+      )}
+
+      {galleryOpen && <WidgetGallery onClose={() => setGalleryOpen(false)} />}
 
       <div className="page-dots" role="tablist" aria-label="Home screen pages">
         {PAGE_LABELS.map((label, i) => (

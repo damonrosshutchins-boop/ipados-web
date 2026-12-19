@@ -87,6 +87,25 @@ export interface MessageThread {
   messages: ChatMessage[];
 }
 
+export type WidgetKind = 'clock' | 'weather' | 'calendar' | 'batteries' | 'photos' | 'notes';
+
+export type WidgetSize = 'small' | 'medium';
+
+export interface HomeAppItem {
+  id: string;
+  type: 'app';
+  app: AppId;
+}
+
+export interface HomeWidgetItem {
+  id: string;
+  type: 'widget';
+  kind: WidgetKind;
+  size: WidgetSize;
+}
+
+export type HomeItem = HomeAppItem | HomeWidgetItem;
+
 export interface OSState {
   version: number;
   setupComplete: boolean;
@@ -128,4 +147,6 @@ export interface OSState {
   photos: Photo[];
   notifications: OSNotification[];
   recentApps: AppId[];
+  /** Ordered items on the Home Screen page: apps and widgets. */
+  homeItems: HomeItem[];
 }

@@ -935,8 +935,9 @@ function DisplayPane() {
 }
 
 function HomePane() {
-  const { state, update } = useOS();
+  const { state, update, resetHomeLayout, toast } = useOS();
   const [newApps, setNewApps] = useState<'home' | 'library'>('home');
+  const widgetCount = state.homeItems.filter((it) => it.type === 'widget').length;
   return (
     <>
       <Group title="Dock">
@@ -961,13 +962,25 @@ function HomePane() {
           />
         </div>
       </Group>
+      <Group title="Home Screen">
+        <Row title="Widgets on Home Screen" value={String(widgetCount)} />
+        <Row
+          title="Reset Home Screen Layout"
+          subtitle="Restore all apps and remove widgets."
+          onClick={() => {
+            resetHomeLayout();
+            toast('Home Screen reset');
+          }}
+        />
+      </Group>
       <Group title="App Library">
         <Row title="All apps in this demo" value={String(APP_LIST.length)} />
         <Row title="Categories" value={String(LIBRARY_CATEGORIES.length)} />
       </Group>
       <p className="s-note">
-        Swipe or use the page dots on the Home screen to move between Today View, the Home Screen, and
-        the App Library. Tap ••• at the top of an app for window controls.
+        Tap Edit (or press and hold) on the Home Screen to add widgets and move items. Swipe or use the page
+        dots to move between Today View, the Home Screen, and the App Library. Tap ••• at the top of an app
+        for window controls.
       </p>
     </>
   );
