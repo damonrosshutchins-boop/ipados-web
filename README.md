@@ -49,7 +49,7 @@ npm run typecheck   # Type check only
 | --- | --- |
 | Settings | 18 panes plus Apple Account: Wi-Fi, Bluetooth, Cellular, Notifications, Sounds, Focus, Screen Time, General (About, Software Update, Storage, Date & Time, Language & Region, Transfer or Reset), Display & Brightness, Home Screen & App Library, Multitasking & Gestures, Accessibility, Wallpaper, Battery, Privacy & Security, Passcode, Apple Pencil, Siri. Notifications lists all 19 apps. Includes a settings search. Some switches (Siri, Apple Pencil, Slide Over, and others marked "demo") are visual only and reset when you leave the pane. |
 | Safari | Real web browser. Loads real sites in a frame, with Back, Forward, Reload, Copy link, and Open in New Tab. Favorites open working sites (Wikipedia, Bing, Example, OpenStreetMap, Weather.gov). Text that is not a web address runs a Bing search. Sites that do not allow framing (apple.com, github.com, google.com, and others) show a notice with an **Open in New Tab** button. Other sites show a bar above the page with **Open in New Tab** in case the page stays blank. Needs a network connection. |
-| Messages | Three demo chats (Maya Chen, Dad, Design Team). Send messages, search chats, and switch threads. Messages are saved in your browser. |
+| Messages | Live public chat with other people on this site. Pick a name, then send messages that appear for everyone in real time. Uses free public MQTT test brokers (HiveMQ and EMQX) and shows up to 12 hours of recent messages. New messages arrive while the app is open. Also has three demo chats (Maya Chen, Dad, Design Team) that stay in your browser, with search and thread switching. |
 | Mail | Three-pane demo mailbox with Inbox, Sent, Drafts, and Trash. Read, mark unread, move to Trash, and compose new mail. Sample mail loads again when you reopen the app. |
 | Maps | OpenStreetMap embed with seven places and a place search (uses OpenStreetMap search). Needs a network connection. |
 | Notes | Create, edit, pin, search, and delete notes. Three sample notes are included. |
@@ -73,9 +73,10 @@ This demo does not have real Apple services or most device hardware. It has no A
 
 ## Data and privacy
 
-- Everything is a demo. It does not send data to Apple. Safari and Maps load real third-party websites in frames when you open them. Camera uses your device camera only after you allow it.
+- Everything is a demo. It does not send data to Apple. Safari and Maps load real third-party websites in frames when you open them. Camera uses your device camera only after you allow it. The Messages live chat sends your chat name and messages to free public MQTT test brokers so other visitors can read them in real time.
+- Messages live chat is public. Anyone who finds the chat topic can read it. The brokers keep recent messages for up to 12 hours. Do not share private information in the live chat.
 - Sign-in is a mock form. The password is never stored.
-- Notes, events, Messages chats, Reminders, the Freeform sketch, camera photos (up to 8, scaled down to 1024 px), account details, settings, and notifications are kept in your browser with `localStorage` under the key `ipados-web-state-v1`.
+- Notes, events, demo Messages chats, Reminders, the Freeform sketch, camera photos (up to 8, scaled down to 1024 px), your chat name and random chat ID, account details, settings, and notifications are kept in your browser with `localStorage` under the key `ipados-web-state-v1`. Live chat messages are not stored in your browser.
 - Mail, Files, Stocks, and App Store use sample data that is not saved.
 - To erase everything, open **Settings → General → Transfer or Reset iPad → Erase All Content and Settings**, or clear site data in your browser.
 

@@ -63,6 +63,8 @@ export function createDefaultState(): OSState {
     boldText: false,
     reduceMotion: false,
     showRecentInDock: true,
+    chatName: '',
+    chatId: uid('guest'),
     appNotifications: {
       notes: true,
       calendar: true,
@@ -270,6 +272,9 @@ function sanitizeState(parsed: Partial<OSState>, base: OSState): OSState {
     region: typeof p.region === 'string' ? p.region : base.region,
     wifi: typeof p.wifi === 'boolean' ? p.wifi : base.wifi,
     wifiNetwork: typeof p.wifiNetwork === 'string' ? p.wifiNetwork : null,
+    chatName: typeof p.chatName === 'string' ? p.chatName.trim().slice(0, 24) : base.chatName,
+    chatId:
+      typeof p.chatId === 'string' && /^[\w-]{4,40}$/.test(p.chatId) ? p.chatId : base.chatId,
     appNotifications: {
       ...base.appNotifications,
       ...(isRecord(p.appNotifications)

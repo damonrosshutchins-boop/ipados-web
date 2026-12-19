@@ -115,6 +115,10 @@ export interface OSState {
   boldText: boolean;
   reduceMotion: boolean;
   showRecentInDock: boolean;
+  /** Display name for the public live chat in Messages. Empty until the user joins. */
+  chatName: string;
+  /** Random id that marks which live chat messages are yours. */
+  chatId: string;
   appNotifications: Record<string, boolean>;
   notes: Note[];
   events: CalendarEvent[];
