@@ -233,6 +233,7 @@ export function MailApp() {
         </p>
       </aside>
 
+      <div className="mail-body">
       <section className={`mail-list-pane ${mobileView === 'read' ? 'mobile-hidden' : ''}`}>
         <header className="mail-list-head">
           <h2>{BOXES.find((b) => b.id === box)?.name}</h2>
@@ -318,6 +319,7 @@ export function MailApp() {
           <div className="mail-reader-empty">Select a message to read it here.</div>
         )}
       </section>
+      </div>
 
       {composeOpen && (
         <Modal title="New Message" onClose={() => setComposeOpen(false)}>

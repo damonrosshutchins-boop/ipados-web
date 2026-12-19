@@ -11,7 +11,7 @@ import { GridIcon, PencilIcon, SearchIcon } from '../icons';
 
 const PAGE_LABELS = ['Today View', 'Home Screen', 'App Library'];
 
-const LIBRARY_CATEGORIES: Array<{ name: string; apps: AppId[] }> = [
+export const LIBRARY_CATEGORIES: Array<{ name: string; apps: AppId[] }> = [
   { name: 'Suggestions', apps: ['safari', 'messages', 'notes', 'music'] },
   { name: 'Communication', apps: ['messages', 'mail'] },
   { name: 'Information', apps: ['weather', 'calendar', 'stocks', 'maps'] },

@@ -13,6 +13,7 @@ import {
 } from './meta';
 import { WALLPAPERS, wallpaperCss, wallpaperName } from '../wallpapers';
 import { SignInForm } from '../components/SignInForm';
+import { LIBRARY_CATEGORIES } from '../components/HomeScreen';
 import { PasscodePad } from '../components/PasscodePad';
 import { Modal, Segmented, Slider, Toggle } from '../components/ui';
 import {
@@ -807,8 +808,9 @@ function GeneralPane({
         <div className="s-empty-card">
           <b>Erase this iPad</b>
           <p>
-            Erase All Content and Settings removes your demo account, notes, events, photos, and every
-            setting from this browser. The iPad starts again at the setup screen.
+            Erase All Content and Settings removes your demo account, notes, events, photos, messages,
+            reminders, your Freeform sketch, and every setting from this browser. The iPad starts again
+            at the setup screen.
           </p>
         </div>
         <Group>
@@ -960,8 +962,8 @@ function HomePane() {
         </div>
       </Group>
       <Group title="App Library">
-        <Row title="All apps in this demo" value="9" />
-        <Row title="Categories" value="6" />
+        <Row title="All apps in this demo" value={String(APP_LIST.length)} />
+        <Row title="Categories" value={String(LIBRARY_CATEGORIES.length)} />
       </Group>
       <p className="s-note">
         Swipe or use the page dots on the Home screen to move between Today View, the Home Screen, and
@@ -1232,7 +1234,7 @@ function PencilPane() {
           <Toggle checked={drawOnly} onChange={setDrawOnly} ariaLabel="Only Draw with Apple Pencil" />
         </Row>
       </Group>
-      <p className="s-note">Apple Pencil is a demo device in this browser. There is no drawing app here.</p>
+      <p className="s-note">Apple Pencil is a demo device in this browser. Freeform accepts pen, finger, and mouse input.</p>
     </>
   );
 }
@@ -1606,8 +1608,9 @@ export function SettingsApp() {
         <Modal title="Erase All Content and Settings" onClose={() => setResetOpen(false)}>
           <div className="reset-confirm">
             <p>
-              This erases all notes, events, photos, settings, notifications, and your demo account from
-              this browser. The iPad returns to the setup screen.
+              This erases all notes, events, photos, messages, reminders, your Freeform sketch, settings,
+              notifications, and your demo account from this browser. The iPad returns to the setup
+              screen.
             </p>
             <p className="reset-warn">This cannot be undone.</p>
             <div className="modal-actions">

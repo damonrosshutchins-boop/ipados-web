@@ -1,5 +1,6 @@
 import { useOS } from '../state';
 import type { AppId } from '../types';
+import { AppIcon } from '../components/AppIcon';
 
 interface Tip {
   id: string;
@@ -94,7 +95,7 @@ export function TipsApp() {
           {tips.map((t) => (
             <article key={t.id} className="tip-card">
               <div className="tip-card-head">
-                <TipIcon id={t.icon} />
+                <AppIcon id={t.icon} size={40} />
                 <h2>{t.title}</h2>
               </div>
               <p>{t.text}</p>
@@ -113,54 +114,3 @@ export function TipsApp() {
   );
 }
 
-function TipIcon({ id }: { id: AppId }) {
-  const bg: Record<string, string> = {
-    settings: 'linear-gradient(160deg,#e8e8ed,#8e8e93)',
-    safari: 'linear-gradient(160deg,#64d2ff,#0a6cff)',
-    notes: 'linear-gradient(160deg,#fff3b0,#ffc800)',
-    photos: 'conic-gradient(from 210deg at 50% 40%, #ff9500, #ff2d55, #af52de, #007aff, #34c759, #ffcc00, #ff9500)',
-    freeform: 'linear-gradient(160deg,#ffffff,#cfd8f0)',
-  };
-  return (
-    <span className="tip-icon" style={{ background: bg[id] ?? 'linear-gradient(160deg,#8e8e93,#48484a)' }} aria-hidden="true">
-      {id === 'safari' && (
-        <svg viewBox="0 0 32 32" width="26" height="26">
-          <circle cx="16" cy="16" r="11" fill="none" stroke="#fff" strokeWidth="1.8" />
-          <polygon points="22,10 17.2,17.2 14.8,14.8" fill="#ff3b30" />
-          <polygon points="10,22 14.8,14.8 17.2,17.2" fill="#fff" />
-        </svg>
-      )}
-      {id === 'notes' && (
-        <svg viewBox="0 0 32 32" width="26" height="26">
-          <g stroke="#8e8e93" strokeWidth="1.8" strokeLinecap="round">
-            <line x1="8" y1="16" x2="24" y2="16" />
-            <line x1="8" y1="21" x2="24" y2="21" />
-            <line x1="8" y1="26" x2="18" y2="26" />
-          </g>
-        </svg>
-      )}
-      {id === 'settings' && (
-        <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true">
-          <circle cx="16" cy="16" r="6" fill="none" stroke="#3f3f44" strokeWidth="3" />
-          <g stroke="#3f3f44" strokeWidth="3.2" strokeLinecap="round">
-            <line x1="16" y1="4.5" x2="16" y2="8" />
-            <line x1="16" y1="24" x2="16" y2="27.5" />
-            <line x1="4.5" y1="16" x2="8" y2="16" />
-            <line x1="24" y1="16" x2="27.5" y2="16" />
-            <line x1="8" y1="8" x2="10.5" y2="10.5" />
-            <line x1="21.5" y1="21.5" x2="24" y2="24" />
-            <line x1="24" y1="8" x2="21.5" y2="10.5" />
-            <line x1="10.5" y1="21.5" x2="8" y2="24" />
-          </g>
-        </svg>
-      )}
-      {id === 'photos' && <span className="tip-icon-white" />}
-      {id === 'freeform' && (
-        <svg viewBox="0 0 32 32" width="26" height="26" fill="none" strokeLinecap="round" aria-hidden="true">
-          <path d="M7 21c-1-8 5-13 8-9s-2 11 2 11 4-12 6-11 1 12 5 8" stroke="#ffcc00" strokeWidth="2.6" />
-          <path d="M5 16c3 7 9 9 13-1s6-10 10-4" stroke="#0a84ff" strokeWidth="2.2" />
-        </svg>
-      )}
-    </span>
-  );
-}

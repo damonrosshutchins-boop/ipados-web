@@ -116,7 +116,26 @@ export function FreeformApp() {
     const c = ctx2d();
     if (!c) return;
     const hasContent = strokesRef.current.length > 0 || baseImgRef.current !== null;
-    update({ sketch: hasContent ? c.canvas.toDataURL('image/png') : null });
+    if (!hasContent) {
+      update({ sketch: null });
+      return;
+    }
+    /* Cap the saved size so a large drawing does not fill browser storage. */
+    const src = c.canvas;
+    const maxSide = 1600;
+    let out: HTMLCanvasElement = src;
+    if (src.width > maxSide || src.height > maxSide) {
+      const scale = Math.min(maxSide / src.width, maxSide / src.height);
+      const tmp = document.createElement('canvas');
+      tmp.width = Math.max(1, Math.round(src.width * scale));
+      tmp.height = Math.max(1, Math.round(src.height * scale));
+      const tctx = tmp.getContext('2d');
+      if (tctx) {
+        tctx.drawImage(src, 0, 0, tmp.width, tmp.height);
+        out = tmp;
+      }
+    }
+    update({ sketch: out.toDataURL('image/png') });
   };
 
   const posOf = (e: ReactPointerEvent<HTMLCanvasElement>) => {

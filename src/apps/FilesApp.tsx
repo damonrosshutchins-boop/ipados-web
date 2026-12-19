@@ -158,10 +158,7 @@ export function FilesApp() {
   };
 
   const goBack = () => {
-    if (folder && folder.parent !== 'icloud' && folder.parent !== 'ipad' && folder.parent !== 'recents') {
-      /* deeper nesting would go to the parent folder; all demo folders are one level deep */
-      setFolderId(null);
-    }
+    /* All demo folders are one level deep, so Back returns to the location. */
     setFolderId(null);
     setSelectedId(null);
   };

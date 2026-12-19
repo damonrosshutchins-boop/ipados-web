@@ -99,6 +99,14 @@ const BLOCKED_HOSTS = [
   'walmart.com',
 ];
 
+/* Sites that are tested to load inside a frame. Other sites get a fallback bar. */
+const TRUSTED_HOSTS = ['wikipedia.org', 'bing.com', 'example.com', 'openstreetmap.org', 'weather.gov'];
+
+function isTrustedEmbed(url: string): boolean {
+  const host = hostOf(url);
+  return TRUSTED_HOSTS.some((b) => host === b || host.endsWith(`.${b}`));
+}
+
 function hostOf(url: string): string {
   try {
     return new URL(url).hostname.toLowerCase().replace(/^www\./, '');
@@ -191,7 +199,8 @@ function StartPage({ onOpen }: { onOpen: (url: string) => void }) {
           </p>
           <p className="safari-card-small">
             Some sites, like apple.com and github.com, block other pages from showing them. Safari
-            Web shows a note for those. Use the open-in-new-tab button to visit them.
+            Web shows a note for those. For other sites, if the page stays blank, use the Open in New
+            Tab button in the bar above the page.
           </p>
         </section>
       </div>
@@ -244,6 +253,7 @@ export function SafariApp() {
   const [reloadKey, setReloadKey] = useState(0);
   const current = history[index];
   const blocked = current.kind === 'web' && isBlocked(current.url);
+  const showFallback = current.kind === 'web' && !blocked && !isTrustedEmbed(current.url);
 
   useEffect(() => {
     if (current.kind === 'web') {
@@ -373,6 +383,14 @@ export function SafariApp() {
         </button>
       </div>
       {loading && <div className="safari-loading-bar" aria-hidden="true" />}
+      {showFallback && (
+        <div className="safari-fallback" role="note">
+          <span>Page stays blank? Some sites block embedding.</span>
+          <button type="button" className="safari-fallback-btn" onClick={openInNewTab}>
+            Open in New Tab
+          </button>
+        </div>
+      )}
 
       <div className={`safari-content ${current.kind === 'web' && !blocked ? 'safari-content-frame' : ''}`}>
         {current.kind === 'start' && (
