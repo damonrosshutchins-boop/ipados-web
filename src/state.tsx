@@ -593,6 +593,13 @@ export function OSProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const setSplitApp = useCallback((id: AppId | null) => {
+    if (id) {
+      // The Split View app is an open app too, so give it a card in the App Switcher.
+      setState((s) => ({
+        ...s,
+        recentApps: [id, ...s.recentApps.filter((a) => a !== id)].slice(0, APP_IDS.length),
+      }));
+    }
     setUi((u) => ({ ...u, splitApp: id }));
   }, []);
 

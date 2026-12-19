@@ -153,13 +153,21 @@ function DockLabel({ id }: { id: AppId }) {
 }
 
 export function HomeScreen() {
-  const { state, openApp, openSpotlight } = useOS();
+  const { state, openApp, openSpotlight, openSwitcher } = useOS();
   const now = useNow(30000);
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [page, setPage] = useState(1);
   const pageRef = useRef(1);
   pageRef.current = page;
-  const dragRef = useRef<{ id: number; startX: number; startLeft: number; moved: boolean } | null>(null);
+  const dragRef = useRef<{
+    id: number;
+    startX: number;
+    startLeft: number;
+    startY: number;
+    moved: boolean;
+    vertical: boolean;
+    touch: boolean;
+  } | null>(null);
   const suppressClickRef = useRef(false);
   const suppressTimerRef = useRef<number | null>(null);
   /* The page a click or drag asked for while the scroller is still moving there. */
@@ -171,6 +179,16 @@ export function HomeScreen() {
       window.clearTimeout(ref.current);
       ref.current = null;
     }
+  };
+
+  /* Keep the click that follows a drag from opening an app. */
+  const blockNextClick = () => {
+    suppressClickRef.current = true;
+    clearTimer(suppressTimerRef);
+    suppressTimerRef.current = window.setTimeout(() => {
+      suppressClickRef.current = false;
+      suppressTimerRef.current = null;
+    }, 150);
   };
 
   /* Finish a page move: turn scroll snapping back on at the target page. */
@@ -244,13 +262,18 @@ export function HomeScreen() {
   const lastPage = PAGE_LABELS.length - 1;
   const clampPage = (p: number) => Math.max(0, Math.min(lastPage, p));
 
-  /* Touch screens use the native swipe. A mouse or pen drag moves the page by hand. */
+  /* A mouse or pen drag moves the page by hand. A drag up opens the App Switcher.
+     Touch screens swipe pages natively, and a swipe up opens the App Switcher. */
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (e.pointerType === 'touch') return;
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    suppressClickRef.current = false;
     const el = scrollerRef.current;
     if (!el) return;
-    dragRef.current = { id: e.pointerId, startX: e.clientX, startLeft: el.scrollLeft, moved: false };
+    if (e.pointerType === 'touch') {
+      dragRef.current = { id: e.pointerId, startX: e.clientX, startLeft: 0, startY: e.clientY, moved: false, vertical: false, touch: true };
+      return;
+    }
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    dragRef.current = { id: e.pointerId, startX: e.clientX, startLeft: el.scrollLeft, startY: e.clientY, moved: false, vertical: false, touch: false };
   };
 
   const onPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
@@ -258,7 +281,26 @@ export function HomeScreen() {
     const el = scrollerRef.current;
     if (!d || !el || d.id !== e.pointerId) return;
     const dx = e.clientX - d.startX;
+    const up = d.startY - e.clientY;
+    if (d.touch) {
+      if (d.vertical) {
+        if (up >= 70) {
+          dragRef.current = null;
+          blockNextClick();
+          openSwitcher();
+        }
+      } else if (up > 16 && up > Math.abs(dx)) {
+        d.vertical = true;
+      }
+      return;
+    }
     if (!d.moved) {
+      if (up > 8 && up > Math.abs(dx)) {
+        d.moved = true;
+        d.vertical = true;
+        blockNextClick();
+        return;
+      }
       if (Math.abs(dx) < 8) return;
       d.moved = true;
       suppressClickRef.current = true;
@@ -271,6 +313,14 @@ export function HomeScreen() {
         /* The pointer may no longer be active. */
       }
     }
+    if (d.vertical) {
+      if (up >= 60) {
+        dragRef.current = null;
+        blockNextClick();
+        openSwitcher();
+      }
+      return;
+    }
     const max = Math.max(0, el.scrollWidth - el.clientWidth);
     el.scrollLeft = Math.max(0, Math.min(max, d.startLeft - dx));
   };
@@ -280,7 +330,15 @@ export function HomeScreen() {
     const el = scrollerRef.current;
     if (!d || !el || d.id !== e.pointerId) return;
     dragRef.current = null;
+    if (d.touch) {
+      if (d.vertical) blockNextClick();
+      return;
+    }
     if (!d.moved) return;
+    if (d.vertical) {
+      blockNextClick();
+      return;
+    }
     try {
       if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId);
     } catch {
@@ -294,11 +352,7 @@ export function HomeScreen() {
     if (dx <= -threshold) target = startPage + 1;
     else if (dx >= threshold) target = startPage - 1;
     goToPage(clampPage(target));
-    clearTimer(suppressTimerRef);
-    suppressTimerRef.current = window.setTimeout(() => {
-      suppressClickRef.current = false;
-      suppressTimerRef.current = null;
-    }, 80);
+    blockNextClick();
   };
 
   const onPointerCancel = (e: ReactPointerEvent<HTMLDivElement>) => {
@@ -306,7 +360,7 @@ export function HomeScreen() {
     const el = scrollerRef.current;
     if (!d || !el || d.id !== e.pointerId) return;
     dragRef.current = null;
-    if (!d.moved) return;
+    if (!d.moved || d.vertical || d.touch) return;
     goToPage(clampPage(Math.round(d.startLeft / Math.max(1, el.clientWidth))));
     clearTimer(suppressTimerRef);
     suppressClickRef.current = false;

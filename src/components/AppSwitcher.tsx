@@ -15,7 +15,8 @@ interface CardDrag {
 }
 
 export function AppSwitcher() {
-  const { switcherOpen, closeSwitcher, state, openApp, closeApp, goHome } = useOS();
+  const { switcherOpen, closeSwitcher, state, activeApp, splitApp, openApp, closeApp, goHome } = useOS();
+  const layerRef = useRef<HTMLDivElement>(null);
   const [drag, setDrag] = useState<CardDrag | null>(null);
   const dragRef = useRef<CardDrag | null>(null);
   const startRef = useRef<{ id: AppId; y: number; x: number; pointerId: number } | null>(null);
@@ -38,14 +39,28 @@ export function AppSwitcher() {
       movedRef.current = false;
       suppressClickRef.current = null;
       setDrag(null);
+      return;
     }
+    /* Move keyboard focus into the dialog so Tab and Enter work right away. */
+    const timer = window.setTimeout(() => {
+      layerRef.current?.querySelector<HTMLElement>('.switcher-card, .switcher-home-btn')?.focus();
+    }, 30);
+    return () => window.clearTimeout(timer);
   }, [switcherOpen]);
 
   if (!switcherOpen) return null;
-  const recents = state.recentApps;
+
+  /* Open apps: the app on screen, the Split View app, and every app in the recent list. */
+  const recents = [
+    ...new Set<AppId>([
+      ...(activeApp ? [activeApp] : []),
+      ...(splitApp ? [splitApp] : []),
+      ...state.recentApps,
+    ]),
+  ];
 
   const onCardPointerDown = (e: ReactPointerEvent<HTMLDivElement>, id: AppId) => {
-    if (e.button !== 0 || (e.target as HTMLElement).closest('.switcher-x')) return;
+    if (e.button !== 0) return;
     startRef.current = { id, y: e.clientY, x: e.clientX, pointerId: e.pointerId };
     movedRef.current = false;
     suppressClickRef.current = null;
@@ -64,7 +79,7 @@ export function AppSwitcher() {
     if (!movedRef.current) {
       if (dy > 7 && dy > dx) movedRef.current = true;
       else if (dx > 7) {
-        // Sideways drag: let the row scroll instead.
+        /* Sideways drag: let the row scroll instead. */
         startRef.current = null;
         return;
       } else return;
@@ -90,12 +105,13 @@ export function AppSwitcher() {
 
   return (
     <div
+      ref={layerRef}
       className="switcher-layer"
       onPointerDown={(e) => {
         if (e.target === e.currentTarget) closeSwitcher();
       }}
     >
-      <div className="switcher-inner" role="dialog" aria-label="App Switcher">
+      <div className="switcher-inner" role="dialog" aria-modal="true" aria-label="App Switcher">
         {recents.length === 0 ? (
           <div className="switcher-empty">
             <div className="switcher-empty-title">App Switcher</div>
@@ -112,59 +128,62 @@ export function AppSwitcher() {
               return (
                 <div
                   key={id}
-                  className={`switcher-card ${isDragging ? 'is-dragging' : ''}`}
-                  role="button"
-                  tabIndex={0}
+                  className={`switcher-slot ${isDragging ? 'is-dragging' : ''}`}
                   style={
                     isDragging
                       ? { transform: `translateY(${-dy}px)`, opacity: Math.max(0.25, 1 - dy / 320) }
                       : undefined
                   }
-                  onPointerDown={(e) => onCardPointerDown(e, id)}
-                  onPointerMove={(e) => onCardPointerMove(e, id)}
-                  onPointerUp={(e) => onCardPointerEnd(e, id)}
-                  onPointerCancel={(e) => onCardPointerEnd(e, id)}
-                  onClick={() => {
-                    if (suppressClickRef.current === id) {
-                      suppressClickRef.current = null;
-                      return;
-                    }
-                    closeSwitcher();
-                    openApp(id);
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
+                >
+                  <div
+                    className="switcher-card"
+                    role="button"
+                    tabIndex={0}
+                    onPointerDown={(e) => onCardPointerDown(e, id)}
+                    onPointerMove={(e) => onCardPointerMove(e, id)}
+                    onPointerUp={(e) => onCardPointerEnd(e, id)}
+                    onPointerCancel={(e) => onCardPointerEnd(e, id)}
+                    onClick={() => {
+                      if (suppressClickRef.current === id) {
+                        suppressClickRef.current = null;
+                        return;
+                      }
                       closeSwitcher();
                       openApp(id);
-                    } else if (e.key === 'Delete' || e.key === 'Backspace') {
-                      e.preventDefault();
-                      closeApp(id);
-                    }
-                  }}
-                >
-                  <div className={`switcher-preview preview-${id}`}>
-                    <button
-                      type="button"
-                      className="switcher-x"
-                      aria-label={`Close ${APP_NAMES[id]}`}
-                      title={`Close ${APP_NAMES[id]}`}
-                      onPointerDown={(e) => e.stopPropagation()}
-                      onClick={(e) => {
-                        e.stopPropagation();
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        closeSwitcher();
+                        openApp(id);
+                      } else if (e.key === 'Delete' || e.key === 'Backspace') {
+                        e.preventDefault();
                         closeApp(id);
-                      }}
-                    >
-                      <XIcon size={13} />
-                    </button>
-                    <AppIcon id={id} size={72} />
-                    <span className="switcher-preview-name">{APP_NAMES[id]}</span>
-                    <span className="switcher-preview-hint">Click to open · Swipe up to close</span>
+                      }
+                    }}
+                  >
+                    <div className={`switcher-preview preview-${id}`}>
+                      <AppIcon id={id} size={72} />
+                      <span className="switcher-preview-name">{APP_NAMES[id]}</span>
+                      <span className="switcher-preview-hint">Click to open · Swipe up to close</span>
+                    </div>
+                    <div className="switcher-meta">
+                      <AppIcon id={id} size={22} />
+                      <span className="switcher-meta-name">{APP_NAMES[id]}</span>
+                    </div>
                   </div>
-                  <div className="switcher-meta">
-                    <AppIcon id={id} size={22} />
-                    <span className="switcher-meta-name">{APP_NAMES[id]}</span>
-                  </div>
+                  <button
+                    type="button"
+                    className="switcher-x"
+                    aria-label={`Close ${APP_NAMES[id]}`}
+                    title={`Close ${APP_NAMES[id]}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      closeApp(id);
+                    }}
+                  >
+                    <XIcon size={13} />
+                  </button>
                 </div>
               );
             })}

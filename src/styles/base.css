@@ -349,7 +349,7 @@ p {
 }
 
 .app-icon-calculator {
-  background: linear-gradient(180deg, #f0f0f2 0%, #e4e4e8 50%, #d2d2d8 100%);
+  background: #d4d4d2;
 }
 
 .app-icon-weather {
@@ -417,6 +417,7 @@ p {
   display: flex;
   overflow-x: auto;
   overflow-y: hidden;
+  touch-action: pan-x;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
 }
@@ -2021,28 +2022,37 @@ p {
   scrollbar-width: thin;
 }
 
-.switcher-card {
+.switcher-slot {
+  position: relative;
   flex: 0 0 248px;
+  display: flex;
+  touch-action: pan-x;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.switcher-card {
+  flex: 1;
   display: flex;
   flex-direction: column;
   gap: 10px;
   color: #fff;
   cursor: pointer;
   outline: none;
-  touch-action: pan-x;
-  transition: transform 0.2s ease, opacity 0.2s ease;
   -webkit-user-select: none;
   user-select: none;
 }
 
-.switcher-card.is-dragging {
+.switcher-slot.is-dragging {
   transition: none;
-  cursor: grabbing;
   z-index: 2;
 }
 
-.switcher-card.is-dragging .switcher-preview,
-.switcher-card.is-dragging:hover .switcher-preview {
+.switcher-slot.is-dragging .switcher-card {
+  cursor: grabbing;
+}
+
+.switcher-slot.is-dragging .switcher-preview,
+.switcher-slot.is-dragging:hover .switcher-preview {
   transform: none;
   transition: none;
 }
@@ -2202,13 +2212,13 @@ p {
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   transition: background 0.15s ease, transform 0.15s ease;
+  cursor: pointer;
 }
 
 .switcher-x:hover {
   background: rgba(255, 59, 48, 0.95);
   transform: scale(1.06);
 }
-
 
 .switcher-actions {
   display: flex;

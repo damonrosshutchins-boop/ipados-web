@@ -212,21 +212,20 @@ function PhotosGlyph() {
 }
 
 function CalculatorGlyph() {
-  const rows = [27.4, 36.7, 46];
+  /* iOS 18 style: a 3 x 3 grid of equal round keys, two gray and one orange per row. */
+  const cols: Array<[number, string]> = [
+    [22.8, '#d4d4d2'],
+    [32, '#d4d4d2'],
+    [41.2, '#ff9500'],
+  ];
+  const rows = [29.7, 38.9, 48.1];
   return (
     <svg viewBox="0 0 64 64" className="full" aria-hidden="true">
-      <rect x="13" y="7.2" width="38" height="48.4" rx="4.8" fill="#1b1b1d" />
-      <rect x="16.8" y="11" width="30.4" height="9" rx="2.2" fill="#4d4d52" />
-      {/* Gray keys: two columns, two rows */}
-      {rows.slice(0, 2).flatMap((y) =>
-        [21.5, 32].map((x) => <circle key={`${x}-${y}`} cx={x} cy={y} r="3.45" fill="#e9e9eb" />),
+      <rect x="15.4" y="7.7" width="33.1" height="47.7" rx="4.5" fill="#1d1b1c" />
+      <rect x="19.4" y="11.6" width="25.1" height="11.4" rx="2" fill="#5b5b5b" />
+      {rows.flatMap((y) =>
+        cols.map(([x, fill]) => <circle key={`${x}-${y}`} cx={x} cy={y} r="3.2" fill={fill} />),
       )}
-      {/* Wide zero key */}
-      <rect x="18.05" y={rows[2] - 3.45} width="17.4" height="6.9" rx="3.45" fill="#e9e9eb" />
-      {/* Orange keys: right column */}
-      {rows.map((y) => (
-        <circle key={`o-${y}`} cx="42.5" cy={y} r="3.45" fill="#ff9f0a" />
-      ))}
     </svg>
   );
 }
