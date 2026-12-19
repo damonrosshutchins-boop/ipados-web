@@ -37,7 +37,7 @@ npm run typecheck   # Type check only
   - **Home Screen**: App grid.
   - **App Library**: Apps grouped by category.
 - **Dock**: Eight apps, recent apps (optional), and a Search button.
-- **Multitasking**: Tap `•••` at the top of an app for Split View, the App Switcher, or Close. The Home bar at the bottom returns to the Home screen.
+- **Multitasking**: Drag up on the Home bar at the bottom to see all open apps in the App Switcher. Swipe a card up or click its `×` to close an app. Tap the Home bar to go Home. Tap `•••` at the top of an app for Split View or Close.
 - **Control Center** (click the top-right of the status bar): Airplane mode, Wi-Fi, Bluetooth, cellular, brightness, volume, music, rotation lock, Do Not Disturb, screen mirroring, Low Power Mode, flashlight, timer, calculator, and camera shortcuts.
 - **Notification Center** (click the top-left of the status bar): Notifications with Clear All and per-item dismiss. Click a notification to open its app.
 - **Spotlight** (Dock Search): Finds apps, notes, settings panes, and events.

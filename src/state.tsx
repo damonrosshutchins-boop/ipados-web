@@ -96,6 +96,7 @@ export function createDefaultState(): OSState {
           '• Pull down from the top-right corner for Control Center.\n' +
           '• Pull down from the top-left corner for Notification Center.\n' +
           '• Open Settings to change the wallpaper, theme, passcode, and more.\n' +
+          '• Drag up from the bottom bar to see all open apps. Swipe a card up or click × to close an app.\n' +
           '• Press the ••• button at the top of an app for Split View and the App Switcher.\n\n' +
           'Your notes, settings, and photos stay in this browser.',
         updatedAt: todayStamp(),
@@ -376,7 +377,7 @@ function sanitizeState(parsed: Partial<OSState>, base: OSState): OSState {
         }))
     : base.notifications;
   merged.recentApps = Array.isArray(p.recentApps)
-    ? (p.recentApps.filter((a) => APP_IDS.includes(a as AppId)) as AppId[]).slice(0, 6)
+    ? (p.recentApps.filter((a) => APP_IDS.includes(a as AppId)) as AppId[]).slice(0, APP_IDS.length)
     : base.recentApps;
   return merged;
 }
@@ -434,7 +435,7 @@ interface OSContextValue {
   unlock: () => void;
   finishSetup: () => void;
   setSplitApp: (id: AppId | null) => void;
-  removeRecent: (id: AppId) => void;
+  closeApp: (id: AppId) => void;
 
   toggleCC: () => void;
   toggleNC: () => void;
@@ -511,7 +512,7 @@ export function OSProvider({ children }: { children: ReactNode }) {
   const openApp = useCallback((id: AppId, arg?: string) => {
     setState((s) => ({
       ...s,
-      recentApps: [id, ...s.recentApps.filter((a) => a !== id)].slice(0, 6),
+      recentApps: [id, ...s.recentApps.filter((a) => a !== id)].slice(0, APP_IDS.length),
     }));
     setUi((u) => ({
       ...u,
@@ -595,8 +596,13 @@ export function OSProvider({ children }: { children: ReactNode }) {
     setUi((u) => ({ ...u, splitApp: id }));
   }, []);
 
-  const removeRecent = useCallback((id: AppId) => {
+  const closeApp = useCallback((id: AppId) => {
     setState((s) => ({ ...s, recentApps: s.recentApps.filter((a) => a !== id) }));
+    setUi((u) => {
+      if (u.activeApp === id) return { ...u, activeApp: u.splitApp ?? null, splitApp: null };
+      if (u.splitApp === id) return { ...u, splitApp: null };
+      return u;
+    });
   }, []);
 
   const toggleCC = useCallback(() => {
@@ -663,7 +669,7 @@ export function OSProvider({ children }: { children: ReactNode }) {
       unlock,
       finishSetup,
       setSplitApp,
-      removeRecent,
+      closeApp,
       toggleCC,
       toggleNC,
       openSpotlight,
@@ -680,7 +686,7 @@ export function OSProvider({ children }: { children: ReactNode }) {
     [
       state, update, resetAll, ui.phase, ui.activeApp, ui.splitApp, ui.ccOpen, ui.ncOpen,
       ui.spotlightOpen, ui.switcherOpen, ui.lastLaunch, openApp, goHome, lock, unlock,
-      finishSetup, setSplitApp, removeRecent, toggleCC, toggleNC, openSpotlight, closeSpotlight,
+      finishSetup, setSplitApp, closeApp, toggleCC, toggleNC, openSpotlight, closeSpotlight,
       openSwitcher, closeSwitcher, closeOverlays, notify, clearNotifications, dismissNotification,
       toast, toastMsg,
     ],

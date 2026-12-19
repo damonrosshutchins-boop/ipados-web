@@ -10,6 +10,7 @@ import { AppShell } from './components/AppShell';
 import { ControlCenter } from './components/ControlCenter';
 import { NotificationCenter } from './components/NotificationCenter';
 import { AppSwitcher } from './components/AppSwitcher';
+import { HomeGesture } from './components/HomeGesture';
 import { Spotlight } from './components/Spotlight';
 
 export default function App() {
@@ -46,6 +47,7 @@ export default function App() {
           <ControlCenter />
           <NotificationCenter />
           <AppSwitcher />
+          <HomeGesture />
           <Spotlight />
         </>
       )}

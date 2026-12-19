@@ -147,10 +147,6 @@ export function AppShell() {
           </div>
         )}
       </div>
-
-      <button type="button" className="home-gesture" onClick={goHome} aria-label="Go Home" title="Home">
-        <span />
-      </button>
     </div>
   );
 }

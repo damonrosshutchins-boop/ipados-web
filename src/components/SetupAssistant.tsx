@@ -486,7 +486,7 @@ export function SetupAssistant() {
               </div>
               <div className="tip">
                 <b>Multitasking</b>
-                <span>Tap ••• at the top of an app for Split View and the App Switcher.</span>
+                <span>Drag up from the bottom bar to see open apps. Tap ••• in an app for Split View.</span>
               </div>
             </div>
           </div>

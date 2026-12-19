@@ -991,14 +991,14 @@ function MultitaskingPane() {
         </Row>
       </Group>
       <Group title="Gestures">
-        <Row title="Multitasking Gestures" subtitle="Swipe up from the bottom to go Home.">
+        <Row title="Multitasking Gestures" subtitle="Drag up from the bottom bar to see open apps.">
           <Toggle checked={gestures} onChange={setGestures} ariaLabel="Multitasking Gestures" />
         </Row>
       </Group>
       <p className="s-note">
-        In this demo, open an app and tap ••• at the top center of the screen. Choose “Split View…” to
-        pick a second app, “App Switcher” to see recent apps, or “Close” to return Home. The bar at the
-        bottom of the screen also goes Home.
+        Drag up on the bottom bar at any time to see all open apps in the App Switcher. Swipe a card
+        up or click its × to close that app. Tap the bottom bar to go Home. In an app, tap ••• at the
+        top center of the screen for Split View or Close.
       </p>
     </>
   );
