@@ -1,0 +1,17 @@
+{
+  "name": "iPadOS Web",
+  "short_name": "iPadOS Web",
+  "description": "A fan-made iPadOS-style experience in the browser, built with React.",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#1b1464",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

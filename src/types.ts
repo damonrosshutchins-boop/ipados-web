@@ -1,0 +1,91 @@
+export type AppId =
+  | 'settings'
+  | 'safari'
+  | 'notes'
+  | 'photos'
+  | 'calculator'
+  | 'weather'
+  | 'clock'
+  | 'music'
+  | 'calendar';
+
+export type AppOrSystem = AppId | 'system';
+
+export type ThemeMode = 'light' | 'dark' | 'auto';
+
+export type Phase = 'setup' | 'lock' | 'desktop';
+
+export interface Account {
+  signedIn: boolean;
+  name: string;
+  email: string;
+}
+
+export interface Note {
+  id: string;
+  title: string;
+  body: string;
+  updatedAt: number;
+  pinned: boolean;
+}
+
+export interface CalendarEvent {
+  id: string;
+  title: string;
+  /** Local date, YYYY-MM-DD */
+  date: string;
+  start: string;
+  color: string;
+}
+
+export interface Photo {
+  id: string;
+  style: number;
+  title: string;
+  favorite: boolean;
+  date: string;
+}
+
+export interface OSNotification {
+  id: string;
+  app: AppOrSystem;
+  title: string;
+  body: string;
+  time: number;
+}
+
+export interface OSState {
+  version: number;
+  setupComplete: boolean;
+  account: Account;
+  deviceName: string;
+  passcode: string | null;
+  theme: ThemeMode;
+  wallpaper: string;
+  brightness: number;
+  volume: number;
+  wifi: boolean;
+  wifiNetwork: string | null;
+  bluetooth: boolean;
+  airplane: boolean;
+  cellular: boolean;
+  dnd: boolean;
+  rotationLock: boolean;
+  lowPower: boolean;
+  trueTone: boolean;
+  keyboardClicks: boolean;
+  hour24: boolean;
+  language: string;
+  region: string;
+  autoLock: number;
+  textSize: number;
+  boldText: boolean;
+  reduceMotion: boolean;
+  showRecentInDock: boolean;
+  appNotifications: Record<string, boolean>;
+  notes: Note[];
+  events: CalendarEvent[];
+  photos: Photo[];
+  notifications: OSNotification[];
+  recentApps: AppId[];
+}
