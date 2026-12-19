@@ -1,24 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 
-const LETTERS: Record<string, string> = {
-  '0': '',
-  '1': '',
-  '2': 'ABC',
-  '3': 'DEF',
-  '4': 'GHI',
-  '5': 'JKL',
-  '6': 'MNO',
-  '7': 'PQRS',
-  '8': 'TUV',
-  '9': 'WXYZ',
-};
-
 function DeleteGlyph() {
   return (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M9 4h11a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H9l-6-8 6-8z" />
-      <line x1="12" y1="9.5" x2="17" y2="14.5" />
-      <line x1="17" y1="9.5" x2="12" y2="14.5" />
+    <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M8.6 4.5h10.2a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H8.6L3 12l5.6-7.5z" />
+      <line x1="11.6" y1="9.4" x2="16.4" y2="14.6" />
+      <line x1="16.4" y1="9.4" x2="11.6" y2="14.6" />
     </svg>
   );
 }
@@ -81,13 +68,11 @@ export function PasscodePad({
         {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d) => (
           <button key={d} type="button" className="passkey" onClick={() => press(d)} aria-label={d}>
             <span className="passkey-num">{d}</span>
-            <span className="passkey-letters">{LETTERS[d]}</span>
           </button>
         ))}
         <div className="passkey-spacer" aria-hidden="true" />
         <button type="button" className="passkey" onClick={() => press('0')} aria-label="0">
           <span className="passkey-num">0</span>
-          <span className="passkey-letters" />
         </button>
         <button type="button" className="passkey passkey-del" onClick={del} aria-label="Delete last digit">
           <DeleteGlyph />

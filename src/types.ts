@@ -7,7 +7,16 @@ export type AppId =
   | 'weather'
   | 'clock'
   | 'music'
-  | 'calendar';
+  | 'calendar'
+  | 'messages'
+  | 'mail'
+  | 'maps'
+  | 'reminders'
+  | 'files'
+  | 'stocks'
+  | 'freeform'
+  | 'appstore'
+  | 'tips';
 
 export type AppOrSystem = AppId | 'system';
 
@@ -54,6 +63,27 @@ export interface OSNotification {
   time: number;
 }
 
+export interface Reminder {
+  id: string;
+  title: string;
+  done: boolean;
+  list: string;
+}
+
+export interface ChatMessage {
+  id: string;
+  fromMe: boolean;
+  text: string;
+  time: number;
+}
+
+export interface MessageThread {
+  id: string;
+  name: string;
+  color: string;
+  messages: ChatMessage[];
+}
+
 export interface OSState {
   version: number;
   setupComplete: boolean;
@@ -85,6 +115,9 @@ export interface OSState {
   appNotifications: Record<string, boolean>;
   notes: Note[];
   events: CalendarEvent[];
+  reminders: Reminder[];
+  threads: MessageThread[];
+  sketch: string | null;
   photos: Photo[];
   notifications: OSNotification[];
   recentApps: AppId[];

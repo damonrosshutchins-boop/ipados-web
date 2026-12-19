@@ -71,6 +71,15 @@ export function createDefaultState(): OSState {
       weather: true,
       settings: true,
       system: true,
+      messages: true,
+      mail: true,
+      maps: true,
+      reminders: true,
+      files: true,
+      stocks: true,
+      freeform: true,
+      appstore: true,
+      tips: true,
     },
     notes: [
       {
@@ -131,6 +140,48 @@ export function createDefaultState(): OSState {
       favorite: i === 0 || i === 6 || i === 7,
       date: `2026-12-${String(18 - i).padStart(2, '0')}`,
     })),
+    reminders: [
+      { id: 'rem-1', title: 'Pick up the iPad case', done: false, list: 'Reminders' },
+      { id: 'rem-2', title: 'Reply to Maya about lunch', done: false, list: 'Reminders' },
+      { id: 'rem-3', title: 'Try Split View with two apps', done: true, list: 'Reminders' },
+    ],
+    threads: [
+      {
+        id: 'thread-maya',
+        name: 'Maya Chen',
+        color: '#ff9500',
+        messages: [
+          { id: 'm1', fromMe: false, text: 'Are we still on for lunch at 12:30?', time: nowMinus(180) },
+          { id: 'm2', fromMe: true, text: 'Yes! See you at the cafe.', time: nowMinus(170) },
+          {
+            id: 'm3',
+            fromMe: false,
+            text: 'Great. I will bring my iPad so you can see the new demo.',
+            time: nowMinus(160),
+          },
+        ],
+      },
+      {
+        id: 'thread-dad',
+        name: 'Dad',
+        color: '#34c759',
+        messages: [
+          { id: 'm4', fromMe: false, text: 'Did you see the game last night?', time: nowMinus(60 * 26) },
+          { id: 'm5', fromMe: true, text: 'Yes! What a finish.', time: nowMinus(60 * 25) },
+        ],
+      },
+      {
+        id: 'thread-design',
+        name: 'Design Team',
+        color: '#af52de',
+        messages: [
+          { id: 'm6', fromMe: false, text: 'The new icons look much better.', time: nowMinus(60 * 50) },
+          { id: 'm7', fromMe: true, text: 'Thanks! The passcode screen is next.', time: nowMinus(60 * 49) },
+          { id: 'm8', fromMe: false, text: 'Send a screenshot when it is ready.', time: nowMinus(60 * 48) },
+        ],
+      },
+    ],
+    sketch: null,
     notifications: [
       {
         id: 'notif-1',
@@ -168,6 +219,15 @@ const APP_IDS: AppId[] = [
   'clock',
   'music',
   'calendar',
+  'messages',
+  'mail',
+  'maps',
+  'reminders',
+  'files',
+  'stocks',
+  'freeform',
+  'appstore',
+  'tips',
 ];
 
 const WALLPAPER_IDS = ['sequoia', 'ocean', 'aurora', 'bloom', 'midnight', 'sahara', 'lagoon', 'graphite'];
@@ -247,6 +307,40 @@ function sanitizeState(parsed: Partial<OSState>, base: OSState): OSState {
           color: typeof e.color === 'string' ? e.color : 'blue',
         }))
     : base.events;
+  merged.reminders = Array.isArray(p.reminders)
+    ? p.reminders
+        .filter(isRecord)
+        .filter((r) => typeof r.id === 'string' && typeof r.title === 'string')
+        .map((r) => ({
+          id: r.id as string,
+          title: r.title as string,
+          done: r.done === true,
+          list: typeof r.list === 'string' ? r.list : 'Reminders',
+        }))
+    : base.reminders;
+  merged.threads = Array.isArray(p.threads)
+    ? p.threads
+        .filter(isRecord)
+        .filter((t) => typeof t.id === 'string' && typeof t.name === 'string')
+        .map((t) => ({
+          id: t.id as string,
+          name: t.name as string,
+          color: typeof t.color === 'string' ? t.color : '#0a84ff',
+          messages: Array.isArray(t.messages)
+            ? t.messages
+                .filter(isRecord)
+                .filter((m) => typeof m.id === 'string' && typeof m.text === 'string')
+                .map((m) => ({
+                  id: m.id as string,
+                  fromMe: m.fromMe === true,
+                  text: m.text as string,
+                  time: typeof m.time === 'number' ? m.time : Date.now(),
+                }))
+            : [],
+        }))
+    : base.threads;
+  merged.sketch =
+    typeof p.sketch === 'string' && p.sketch.startsWith('data:image/') ? p.sketch : null;
   merged.photos = Array.isArray(p.photos)
     ? p.photos
         .filter(isRecord)

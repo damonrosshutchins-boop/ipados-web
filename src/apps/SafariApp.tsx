@@ -1,6 +1,5 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { useOS } from '../state';
-import { PhotoArt } from '../components/PhotoArt';
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
@@ -11,45 +10,151 @@ import {
   ShareIcon,
 } from '../icons';
 
-type SiteId = 'apple' | 'wikipedia' | 'github' | 'example';
+type Page = { kind: 'start' } | { kind: 'web'; url: string };
 
-const SITES: Array<{ id: SiteId; name: string; domain: string; url: string }> = [
-  { id: 'apple', name: 'Apple', domain: 'apple.com', url: 'https://www.apple.com' },
-  { id: 'wikipedia', name: 'Wikipedia', domain: 'wikipedia.org', url: 'https://en.wikipedia.org/wiki/IPadOS' },
-  { id: 'github', name: 'GitHub', domain: 'github.com', url: 'https://github.com' },
-  { id: 'example', name: 'Example', domain: 'example.com', url: 'https://example.com' },
-];
-
-type Page =
-  | { type: 'start' }
-  | { type: 'site'; id: SiteId }
-  | { type: 'search'; query: string };
-
-function addressFor(page: Page): string {
-  if (page.type === 'site') return SITES.find((s) => s.id === page.id)?.url ?? '';
-  if (page.type === 'search') return page.query;
-  return '';
+interface Favorite {
+  name: string;
+  domain: string;
+  url: string;
+  bg: string;
+  letter: string;
 }
 
-const FAVORITES: Array<{ id: SiteId; name: string; domain: string; bg: string; letter: string }> = [
-  { id: 'apple', name: 'Apple', domain: 'apple.com', bg: 'linear-gradient(160deg,#4a4a4f,#1c1c1e)', letter: 'A' },
-  { id: 'wikipedia', name: 'Wikipedia', domain: 'wikipedia.org', bg: 'linear-gradient(160deg,#5b8def,#274b9f)', letter: 'W' },
-  { id: 'github', name: 'GitHub', domain: 'github.com', bg: 'linear-gradient(160deg,#3b4048,#161b22)', letter: 'G' },
-  { id: 'example', name: 'Example', domain: 'example.com', bg: 'linear-gradient(160deg,#2f9bff,#0a5fd0)', letter: 'E' },
+/* These real sites allow other pages to show them inside a frame. */
+const FAVORITES: Favorite[] = [
+  {
+    name: 'Wikipedia',
+    domain: 'wikipedia.org',
+    url: 'https://www.wikipedia.org/',
+    bg: 'linear-gradient(160deg,#6b8cff,#274b9f)',
+    letter: 'W',
+  },
+  {
+    name: 'Bing',
+    domain: 'bing.com',
+    url: 'https://www.bing.com/',
+    bg: 'linear-gradient(160deg,#3fd2c7,#0b7a9e)',
+    letter: 'B',
+  },
+  {
+    name: 'Example',
+    domain: 'example.com',
+    url: 'https://example.com/',
+    bg: 'linear-gradient(160deg,#2f9bff,#0a5fd0)',
+    letter: 'E',
+  },
+  {
+    name: 'OpenStreetMap',
+    domain: 'openstreetmap.org',
+    url: 'https://www.openstreetmap.org/export/embed.html?bbox=-122.06,37.30,-122.00,37.35&layer=mapnik&marker=37.33,-122.03',
+    bg: 'linear-gradient(160deg,#8fd9a8,#2f8f5b)',
+    letter: 'O',
+  },
+  {
+    name: 'Weather.gov',
+    domain: 'weather.gov',
+    url: 'https://www.weather.gov/',
+    bg: 'linear-gradient(160deg,#5aa9ff,#0b4fa8)',
+    letter: 'W',
+  },
 ];
 
-function StartPage({
-  onOpenSite,
-}: {
-  onOpenSite: (id: SiteId) => void;
-}) {
+const READING_LIST = [
+  { title: 'iPadOS', url: 'https://en.wikipedia.org/wiki/IPadOS', note: 'Wikipedia' },
+  { title: 'iPad', url: 'https://en.wikipedia.org/wiki/IPad', note: 'Wikipedia' },
+  { title: 'Web browser', url: 'https://en.wikipedia.org/wiki/Web_browser', note: 'Wikipedia' },
+];
+
+/* Well-known sites that refuse to load inside a frame. */
+const BLOCKED_HOSTS = [
+  'apple.com',
+  'github.com',
+  'google.com',
+  'youtube.com',
+  'facebook.com',
+  'instagram.com',
+  'x.com',
+  'twitter.com',
+  'amazon.com',
+  'netflix.com',
+  'reddit.com',
+  'linkedin.com',
+  'tiktok.com',
+  'microsoft.com',
+  'yahoo.com',
+  'pinterest.com',
+  'whatsapp.com',
+  'zoom.us',
+  'dropbox.com',
+  'spotify.com',
+  'openai.com',
+  'chatgpt.com',
+  'duckduckgo.com',
+  'ecosia.org',
+  'ebay.com',
+  'twitch.tv',
+  'discord.com',
+  'stackoverflow.com',
+  'stackexchange.com',
+  'walmart.com',
+];
+
+function hostOf(url: string): string {
+  try {
+    return new URL(url).hostname.toLowerCase().replace(/^www\./, '');
+  } catch {
+    return '';
+  }
+}
+
+function isBlocked(url: string): boolean {
+  const host = hostOf(url);
+  return BLOCKED_HOSTS.some((b) => host === b || host.endsWith(`.${b}`));
+}
+
+function prettyUrl(url: string): string {
+  return url.replace(/^https?:\/\//i, '').replace(/\/$/, '');
+}
+
+/** Turn typed text into a web page: a URL if it looks like one, a Bing search if not. */
+function parseInput(raw: string): Page {
+  const s = raw.trim();
+  if (/^https?:\/\//i.test(s)) return { kind: 'web', url: s };
+  const looksLikeDomain =
+    /^[a-z0-9-]+(\.[a-z0-9-]+)+(:\d+)?([/?#].*)?$/i.test(s) ||
+    /^localhost(:\d+)?([/?#].*)?$/i.test(s);
+  if (looksLikeDomain) return { kind: 'web', url: `https://${s}` };
+  return { kind: 'web', url: `https://www.bing.com/search?q=${encodeURIComponent(s)}` };
+}
+
+function ExternalGlyph() {
+  return (
+    <svg
+      width="17"
+      height="17"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M14 4h6v6" />
+      <path d="M20 4 11 13" />
+      <path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4" />
+    </svg>
+  );
+}
+
+function StartPage({ onOpen }: { onOpen: (url: string) => void }) {
   return (
     <div className="safari-start">
       <section className="safari-start-section">
         <h2>Favorites</h2>
         <div className="safari-favorites">
           {FAVORITES.map((f) => (
-            <button key={f.id} type="button" className="safari-fav" onClick={() => onOpenSite(f.id)}>
+            <button key={f.name} type="button" className="safari-fav" onClick={() => onOpen(f.url)}>
               <span className="safari-fav-tile" style={{ background: f.bg }}>
                 {f.letter}
               </span>
@@ -57,299 +162,156 @@ function StartPage({
               <span className="safari-fav-domain">{f.domain}</span>
             </button>
           ))}
+          {READING_LIST.map((r) => (
+            <button key={r.url} type="button" className="safari-fav" onClick={() => onOpen(r.url)}>
+              <span className="safari-fav-tile" style={{ background: 'linear-gradient(160deg,#8e8e93,#48484a)' }}>
+                {r.title[0]}
+              </span>
+              <span className="safari-fav-name">{r.title}</span>
+              <span className="safari-fav-domain">{r.note}</span>
+            </button>
+          ))}
         </div>
       </section>
 
       <div className="safari-start-cards">
         <section className="safari-card">
-          <h2>Privacy Report</h2>
-          <p className="safari-card-big">27</p>
-          <p>trackers prevented from profiling you in the last seven days (sample data).</p>
+          <h2>Reading List</h2>
+          {READING_LIST.map((r) => (
+            <button key={r.url} type="button" className="safari-reading-item" onClick={() => onOpen(r.url)}>
+              <b>{r.title}</b>
+              <span>{r.note}</span>
+            </button>
+          ))}
         </section>
         <section className="safari-card">
-          <h2>Reading List</h2>
-          <button type="button" className="safari-reading-item" onClick={() => onOpenSite('wikipedia')}>
-            <b>iPadOS — Wikipedia (mock)</b>
-            <span>A short summary of the iPad operating system.</span>
-          </button>
-          <button type="button" className="safari-reading-item" onClick={() => onOpenSite('github')}>
-            <b>Sample projects on GitHub (mock)</b>
-            <span>ipados-web, androidInReact, and webXash.</span>
-          </button>
+          <h2>Real Web Pages</h2>
+          <p>
+            This browser loads real websites. Type an address or a search in the bar above.
+          </p>
+          <p className="safari-card-small">
+            Some sites, like apple.com and github.com, block other pages from showing them. Safari
+            Web shows a note for those. Use the open-in-new-tab button to visit them.
+          </p>
         </section>
       </div>
       <p className="safari-start-note">
-        <InfoIcon size={15} /> Simulated browser: pages are built into this demo. Real websites do not
-        load here. Type in the address bar to try a search.
+        <InfoIcon size={15} /> Pages come from the internet. This demo is not made by Apple. Search
+        uses Bing. No browsing data leaves this browser except the requests to the sites you open.
       </p>
     </div>
   );
 }
 
-function SitePage({ id, onOpenSite }: { id: SiteId; onOpenSite: (id: SiteId) => void }) {
-  if (id === 'apple') {
-    return (
-      <div className="web web-apple">
-        <div className="web-nav">
-          <b>Apple</b>
-          <span>Store · iPad · iPhone · Watch · Support</span>
-        </div>
-        <section className="web-hero">
-          <h1>iPad</h1>
-          <h2>A whole new canvas.</h2>
-          <p>Powerful, thin, and ready for anything. This is a mock page inside the iPadOS Web demo.</p>
-        </section>
-        <div className="web-cards">
-          <div className="web-card">
-            <h3>iPad Pro</h3>
-            <p>Ultra Retina XDR display and the fastest chip in this simulated lineup.</p>
-            <b>From $999</b>
-          </div>
-          <div className="web-card">
-            <h3>iPad Air</h3>
-            <p>Light, colorful, and great for notes, drawing, and Split View.</p>
-            <b>From $599</b>
-          </div>
-          <div className="web-card">
-            <h3>Apple Pencil</h3>
-            <p>Write, sketch, and mark up anything. Try the Notes app in this demo.</p>
-            <b>From $99</b>
-          </div>
-          <div className="web-card">
-            <h3>Keyboard</h3>
-            <p>Turn iPad into a laptop-style setup with a keyboard case.</p>
-            <b>From $299</b>
-          </div>
-        </div>
-        <p className="web-note">Mock page for this demo. Prices and text are sample data and not real offers.</p>
-      </div>
-    );
-  }
-
-  if (id === 'wikipedia') {
-    return (
-      <div className="web web-wiki">
-        <div className="web-wiki-head">
-          <span className="web-wiki-logo">W</span>
-          <div>
-            <b>Wikipedia</b>
-            <small>The Free Encyclopedia (mock page)</small>
-          </div>
-        </div>
-        <h1>iPadOS</h1>
-        <p className="web-sub">From Wikipedia, the free encyclopedia — simulated for this demo</p>
-        <div className="web-wiki-layout">
-          <div className="web-wiki-text">
-            <p>
-              <b>iPadOS</b> is the tablet operating system made by Apple for the iPad. It started in 2019
-              as a version of iOS made for the larger iPad screen, and it now has its own name and
-              features.
-            </p>
-            <h2>History</h2>
-            <p>
-              iPadOS 13 arrived in 2019 and added a home screen with widgets. Later versions added the App
-              Library, Scribble with Apple Pencil, and desktop-class Safari. In 2024, iPadOS 18 added a
-              Calculator built for iPad. In 2025, iPadOS 26 introduced a new glass-like design.
-            </p>
-            <h2>Features</h2>
-            <ul>
-              <li>Home Screen with widgets and the App Library</li>
-              <li>Dock with recent apps</li>
-              <li>Split View and Slide Over for two apps at once</li>
-              <li>Apple Pencil support and Scribble</li>
-              <li>Control Center, Notification Center, and Spotlight</li>
-            </ul>
-            <p>
-              This demo copies many of these ideas in the browser. Try Control Center, Notification
-              Center, Split View, and the App Switcher.
-            </p>
-          </div>
-          <aside className="web-infobox">
-            <div className="web-infobox-art">
-              <PhotoArt style={2} />
-            </div>
-            <b>iPadOS</b>
-            <dl>
-              <dt>Developer</dt>
-              <dd>Apple Inc.</dd>
-              <dt>First release</dt>
-              <dd>24 September 2019</dd>
-              <dt>Latest release</dt>
-              <dd>iPadOS 26</dd>
-              <dt>Kernel type</dt>
-              <dd>Hybrid (XNU)</dd>
-            </dl>
-          </aside>
-        </div>
-        <p className="web-note">Mock page for this demo. This text is a short summary written for the demo.</p>
-      </div>
-    );
-  }
-
-  if (id === 'github') {
-    return (
-      <div className="web web-github">
-        <div className="web-gh-head">
-          <b>GitHub</b>
-          <span>Where the world builds software — mock page</span>
-        </div>
-        <div className="web-gh-repos">
-          <div className="web-gh-repo">
-            <b>damonrosshutchins-boop/ipados-web</b>
-            <p>iPadOS-style experience in the browser, built with React. You are looking at it.</p>
-            <span>TypeScript · React · Vite</span>
-          </div>
-          <div className="web-gh-repo">
-            <b>blueedgetechno/androidInReact</b>
-            <p>Android in React — the project that inspired this demo.</p>
-            <span>JavaScript · React · Redux</span>
-          </div>
-          <div className="web-gh-repo">
-            <b>x8BitRain/webXash</b>
-            <p>Xash3D FWGS and Counter-Strike 1.6 in WebAssembly.</p>
-            <span>TypeScript · WebAssembly</span>
-          </div>
-        </div>
-        <p className="web-note">Mock page for this demo. Nothing here is connected to github.com.</p>
-      </div>
-    );
-  }
-
-  return (
-    <div className="web web-example">
-      <h1>Example Domain</h1>
-      <p>
-        This domain is for use in illustrative examples in documents. You may use this domain in
-        literature without prior coordination or asking for permission.
-      </p>
-      <p>
-        <b>Simulated page:</b> the buttons below open other built-in mock pages.
-      </p>
-      <div className="web-links">
-        <button type="button" onClick={() => onOpenSite('wikipedia')}>
-          Learn about iPadOS
-        </button>
-        <button type="button" onClick={() => onOpenSite('github')}>
-          See sample projects
-        </button>
-      </div>
-    </div>
-  );
-}
-
-function SearchResults({
-  query,
-  onOpenSite,
+function BlockedPage({
+  url,
+  onBack,
 }: {
-  query: string;
-  onOpenSite: (id: SiteId) => void;
+  url: string;
+  onBack: () => void;
 }) {
-  const results: Array<{ site: SiteId; title: string; url: string; snippet: string }> = [
-    {
-      site: 'wikipedia',
-      title: 'iPadOS — Wikipedia (mock)',
-      url: 'en.wikipedia.org › wiki › iPadOS',
-      snippet:
-        'iPadOS is the tablet operating system made by Apple for the iPad. It supports widgets, Split View, and Apple Pencil.',
-    },
-    {
-      site: 'apple',
-      title: 'iPad — Apple (mock)',
-      url: 'apple.com › ipad',
-      snippet: 'Explore the iPad lineup: iPad Pro, iPad Air, Apple Pencil, and keyboards.',
-    },
-    {
-      site: 'github',
-      title: 'ipados-web: an iPadOS-style demo (mock)',
-      url: 'github.com › damonrosshutchins-boop › ipados-web',
-      snippet: 'A fan-made iPadOS experience in the browser, built with React, TypeScript, and Vite.',
-    },
-  ];
-
+  const host = hostOf(url);
   return (
-    <div className="web web-search">
-      <div className="web-search-head">
-        <SearchIcon size={18} />
-        <span>Simulated results for “{query}”</span>
+    <div className="safari-blocked">
+      <div className="safari-blocked-icon" aria-hidden="true">
+        <InfoIcon size={30} />
       </div>
-      <p className="web-search-note">
-        Real websites do not load in this demo. Pick a built-in mock page below to continue.
+      <h2>{host} opens in a new tab</h2>
+      <p>
+        This website does not let other pages show it inside a frame. You can open it in a new tab
+        with the button below, or go back and try another site.
       </p>
-      <div className="web-search-results">
-        {results.map((r) => (
-          <button key={r.site} type="button" className="web-result" onClick={() => onOpenSite(r.site)}>
-            <span className="web-result-url">{r.url}</span>
-            <b>{r.title}</b>
-            <p>{r.snippet}</p>
-          </button>
-        ))}
+      <div className="safari-blocked-actions">
+        <a className="btn primary" href={url} target="_blank" rel="noopener noreferrer">
+          <ExternalGlyph />
+          <span>Open in New Tab</span>
+        </a>
+        <button type="button" className="btn ghost" onClick={onBack}>
+          Go Back
+        </button>
       </div>
+      <p className="safari-blocked-url">{url}</p>
     </div>
   );
 }
 
 export function SafariApp() {
   const { toast } = useOS();
-  const [history, setHistory] = useState<Page[]>([{ type: 'start' }]);
+  const [history, setHistory] = useState<Page[]>([{ kind: 'start' }]);
   const [index, setIndex] = useState(0);
   const [address, setAddress] = useState('');
   const [loading, setLoading] = useState(false);
-  const loadTimer = useRef<number | undefined>(undefined);
+  const [reloadKey, setReloadKey] = useState(0);
   const current = history[index];
+  const blocked = current.kind === 'web' && isBlocked(current.url);
 
   useEffect(() => {
-    setAddress(addressFor(current));
-  }, [current]);
-
-  useEffect(() => () => window.clearTimeout(loadTimer.current), []);
-
-  const simulateLoad = () => {
-    setLoading(true);
-    window.clearTimeout(loadTimer.current);
-    loadTimer.current = window.setTimeout(() => setLoading(false), 420);
-  };
+    if (current.kind === 'web') {
+      setAddress(prettyUrl(current.url));
+      setLoading(!isBlocked(current.url));
+    } else {
+      setAddress('');
+      setLoading(false);
+    }
+  }, [current, reloadKey]);
 
   const navigate = (p: Page) => {
     setHistory((h) => [...h.slice(0, index + 1), p]);
     setIndex(index + 1);
-    simulateLoad();
-  };
-
-  const back = () => {
-    if (index > 0) {
-      setIndex(index - 1);
-      simulateLoad();
-    }
-  };
-
-  const forward = () => {
-    if (index < history.length - 1) {
-      setIndex(index + 1);
-      simulateLoad();
-    }
   };
 
   const go = (e: FormEvent) => {
     e.preventDefault();
     const raw = address.trim();
     if (!raw) return;
-    const q = raw.toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/.*$/, '');
-    const site = SITES.find((s) => q === s.domain || q === s.id || q === s.name.toLowerCase());
-    if (site) {
-      navigate({ type: 'site', id: site.id });
+    navigate(parseInput(raw));
+  };
+
+  const back = () => {
+    if (index > 0) setIndex(index - 1);
+  };
+
+  const forward = () => {
+    if (index < history.length - 1) setIndex(index + 1);
+  };
+
+  const reload = () => {
+    if (current.kind === 'web') setReloadKey((k) => k + 1);
+  };
+
+  const share = () => {
+    if (current.kind !== 'web') {
+      toast('Open a page first. Then you can copy its link.');
       return;
     }
-    if (q === 'ipados' || q === 'wiki') {
-      navigate({ type: 'site', id: 'wikipedia' });
-      return;
+    const url = current.url;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(
+        () => toast('Link copied'),
+        () => toast(url),
+      );
+    } else {
+      toast(url);
     }
-    navigate({ type: 'search', query: raw.replace(/^https?:\/\//, '').replace(/^www\./, '') });
+  };
+
+  const openInNewTab = () => {
+    if (current.kind === 'web') {
+      window.open(current.url, '_blank', 'noopener,noreferrer');
+    }
   };
 
   return (
     <div className="safari-app">
       <div className="safari-toolbar">
-        <button type="button" className="safari-nav" disabled={index === 0} onClick={back} aria-label="Back" title="Back">
+        <button
+          type="button"
+          className="safari-nav"
+          disabled={index === 0}
+          onClick={back}
+          aria-label="Back"
+          title="Back"
+        >
           <ChevronLeftIcon size={20} />
         </button>
         <button
@@ -363,19 +325,28 @@ export function SafariApp() {
           <ChevronRightIcon size={20} />
         </button>
         <form className="safari-address" onSubmit={go}>
-          {current.type === 'site' ? <LockIcon size={13} /> : <SearchIcon size={14} />}
+          {current.kind === 'web' && current.url.startsWith('https://') ? (
+            <LockIcon size={13} />
+          ) : (
+            <SearchIcon size={14} />
+          )}
           <input
             value={address}
             onChange={(e) => setAddress(e.target.value)}
             placeholder="Search or enter website name"
             aria-label="Address and search"
+            inputMode="url"
+            autoComplete="off"
+            autoCapitalize="off"
+            spellCheck={false}
           />
           {loading && <span className="safari-spinner" aria-hidden="true" />}
         </form>
         <button
           type="button"
           className="safari-nav"
-          onClick={simulateLoad}
+          onClick={reload}
+          disabled={current.kind !== 'web'}
           aria-label="Reload"
           title="Reload"
         >
@@ -384,22 +355,40 @@ export function SafariApp() {
         <button
           type="button"
           className="safari-nav"
-          onClick={() => toast('Sharing is not available in this demo.')}
-          aria-label="Share"
-          title="Share"
+          onClick={share}
+          aria-label="Copy link"
+          title="Copy link"
         >
           <ShareIcon size={17} />
+        </button>
+        <button
+          type="button"
+          className="safari-nav safari-nav-ext"
+          onClick={openInNewTab}
+          disabled={current.kind !== 'web'}
+          aria-label="Open in new tab"
+          title="Open in new tab"
+        >
+          <ExternalGlyph />
         </button>
       </div>
       {loading && <div className="safari-loading-bar" aria-hidden="true" />}
 
-      <div className="safari-content">
-        {current.type === 'start' && <StartPage onOpenSite={(id) => navigate({ type: 'site', id })} />}
-        {current.type === 'site' && (
-          <SitePage id={current.id} onOpenSite={(id) => navigate({ type: 'site', id })} />
+      <div className={`safari-content ${current.kind === 'web' && !blocked ? 'safari-content-frame' : ''}`}>
+        {current.kind === 'start' && (
+          <StartPage onOpen={(url) => navigate({ kind: 'web', url })} />
         )}
-        {current.type === 'search' && (
-          <SearchResults query={current.query} onOpenSite={(id) => navigate({ type: 'site', id })} />
+        {current.kind === 'web' && blocked && <BlockedPage url={current.url} onBack={back} />}
+        {current.kind === 'web' && !blocked && (
+          <iframe
+            key={`${current.url}-${reloadKey}`}
+            src={current.url}
+            className="safari-frame"
+            title={`Web page: ${hostOf(current.url)}`}
+            onLoad={() => setLoading(false)}
+            referrerPolicy="no-referrer-when-downgrade"
+            allow="fullscreen; autoplay; encrypted-media; clipboard-write"
+          />
         )}
       </div>
     </div>

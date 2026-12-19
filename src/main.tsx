@@ -4,6 +4,7 @@ import { OSProvider, STORAGE_KEY } from './state';
 import App from './App';
 import './styles/base.css';
 import './styles/apps.css';
+import './styles/more-apps.css';
 
 class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
   state: { error: Error | null } = { error: null };

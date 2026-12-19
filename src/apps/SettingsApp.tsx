@@ -6,6 +6,8 @@ import {
 } from 'react';
 import { useOS } from '../state';
 import {
+  APP_LIST,
+  APP_NAMES,
   SETTINGS_INDEX,
   type SettingsPane,
 } from './meta';
@@ -426,12 +428,7 @@ function NotificationsPane() {
   const { state, update, clearNotifications, toast } = useOS();
   const [summary, setSummary] = useState(true);
   const apps: Array<{ key: string; label: string }> = [
-    { key: 'notes', label: 'Notes' },
-    { key: 'calendar', label: 'Calendar' },
-    { key: 'photos', label: 'Photos' },
-    { key: 'music', label: 'Music' },
-    { key: 'weather', label: 'Weather' },
-    { key: 'settings', label: 'Settings' },
+    ...APP_LIST.map((a) => ({ key: a.id, label: APP_NAMES[a.id] })),
     { key: 'system', label: 'System' },
   ];
 

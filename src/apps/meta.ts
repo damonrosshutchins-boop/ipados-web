@@ -10,6 +10,15 @@ export const APP_NAMES: Record<AppId, string> = {
   clock: 'Clock',
   music: 'Music',
   calendar: 'Calendar',
+  messages: 'Messages',
+  mail: 'Mail',
+  maps: 'Maps',
+  reminders: 'Reminders',
+  files: 'Files',
+  stocks: 'Stocks',
+  freeform: 'Freeform',
+  appstore: 'App Store',
+  tips: 'Tips',
 };
 
 export const APP_KEYWORDS: Record<AppId, string> = {
@@ -22,6 +31,15 @@ export const APP_KEYWORDS: Record<AppId, string> = {
   clock: 'clock alarm stopwatch timer world time',
   music: 'music songs player playlist audio',
   calendar: 'calendar events schedule dates',
+  messages: 'messages chat texting sms talk',
+  mail: 'mail email inbox send messages',
+  maps: 'maps directions places location navigation',
+  reminders: 'reminders lists tasks to do checklist',
+  files: 'files documents folders storage drive',
+  stocks: 'stocks markets shares charts finance',
+  freeform: 'freeform draw sketch canvas whiteboard',
+  appstore: 'app store apps download install',
+  tips: 'tips help guide how to learn',
 };
 
 export interface AppMeta {
@@ -38,17 +56,35 @@ export const APP_LIST: AppMeta[] = (Object.keys(APP_NAMES) as AppId[]).map((id) 
 
 export const HOME_APPS: AppId[] = [
   'safari',
+  'messages',
+  'mail',
+  'maps',
   'notes',
+  'reminders',
+  'files',
+  'stocks',
+  'freeform',
+  'appstore',
+  'tips',
   'photos',
-  'weather',
   'calendar',
   'calculator',
   'clock',
+  'weather',
   'music',
   'settings',
 ];
 
-export const DOCK_APPS: AppId[] = ['safari', 'notes', 'photos', 'calculator', 'music', 'settings'];
+export const DOCK_APPS: AppId[] = [
+  'safari',
+  'messages',
+  'mail',
+  'notes',
+  'photos',
+  'music',
+  'calculator',
+  'settings',
+];
 
 export type SettingsPane =
   | 'account'

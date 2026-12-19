@@ -36,20 +36,29 @@ npm run typecheck   # Type check only
   - **Today View**: Weather, Calendar, Batteries, and Photos widgets.
   - **Home Screen**: App grid.
   - **App Library**: Apps grouped by category.
-- **Dock**: Six apps, recent apps (optional), and a Search button.
+- **Dock**: Eight apps, recent apps (optional), and a Search button.
 - **Multitasking**: Tap `•••` at the top of an app for Split View, the App Switcher, or Close. The Home bar at the bottom returns to the Home screen.
 - **Control Center** (click the top-right of the status bar): Airplane mode, Wi-Fi, Bluetooth, cellular, brightness, volume, music, rotation lock, Do Not Disturb, screen mirroring, Low Power Mode, flashlight, timer, calculator, and camera shortcuts.
 - **Notification Center** (click the top-left of the status bar): Notifications with Clear All and per-item dismiss. Click a notification to open its app.
 - **Spotlight** (Dock Search): Finds apps, notes, settings panes, and events.
-- **Dark and light mode**, 8 wallpapers, text size, bold text, reduce motion, 12/24-hour time, and more.
+- **Dark and light mode**, 8 CSS-gradient wallpapers, text size, bold text, reduce motion, 12/24-hour time, and more.
 
-### Apps (9)
+### Apps (18)
 
 | App | What it does |
 | --- | --- |
-| Settings | 18 panes plus Apple Account: Wi-Fi, Bluetooth, Cellular, Notifications, Sounds, Focus, Screen Time, General (About, Software Update, Storage, Date & Time, Language & Region, Transfer or Reset), Display & Brightness, Home Screen & App Library, Multitasking & Gestures, Accessibility, Wallpaper, Battery, Privacy & Security, Passcode, Apple Pencil, Siri. Includes a settings search. Some switches (Siri, Apple Pencil, Slide Over, and others marked "demo") are visual only and reset when you leave the pane. |
-| Safari | Mock browser with a start page, favorites, address bar, history, and built-in mock pages (apple.com, Wikipedia, GitHub, example.com). No real network requests. |
+| Settings | 18 panes plus Apple Account: Wi-Fi, Bluetooth, Cellular, Notifications, Sounds, Focus, Screen Time, General (About, Software Update, Storage, Date & Time, Language & Region, Transfer or Reset), Display & Brightness, Home Screen & App Library, Multitasking & Gestures, Accessibility, Wallpaper, Battery, Privacy & Security, Passcode, Apple Pencil, Siri. Notifications lists all 18 apps. Includes a settings search. Some switches (Siri, Apple Pencil, Slide Over, and others marked "demo") are visual only and reset when you leave the pane. |
+| Safari | Real web browser. Loads real sites in a frame, with Back, Forward, Reload, Copy link, and Open in New Tab. Favorites open working sites (Wikipedia, Bing, Example, OpenStreetMap, Weather.gov). Text that is not a web address runs a Bing search. Sites that do not allow framing (apple.com, github.com, google.com, and others) show a notice with an **Open in New Tab** button. Needs a network connection. |
+| Messages | Three demo chats (Maya Chen, Dad, Design Team). Send messages, search chats, and switch threads. Messages are saved in your browser. |
+| Mail | Three-pane demo mailbox with Inbox, Sent, Drafts, and Trash. Read, mark unread, move to Trash, and compose new mail. Sample mail loads again when you reopen the app. |
+| Maps | OpenStreetMap embed with seven places and a place search (uses OpenStreetMap search). Needs a network connection. |
 | Notes | Create, edit, pin, search, and delete notes. Three sample notes are included. |
+| Reminders | Add, complete, and delete reminders. Saved in your browser. |
+| Files | Browse Recents, iCloud Drive, and On My iPad folders. Open text, PDF-style, and image sample files in a preview panel. Sample data only. |
+| Stocks | Seven made-up tickers with watchlist sparklines, a price chart, five time ranges, key stats, and news headlines. Sample data only. Not real market prices. |
+| Freeform | Draw on a canvas with 7 colors and 3 line sizes. Includes Undo and Clear. The drawing is saved in your browser. |
+| App Store | Demo storefront with Today and Top Apps tabs. **GET** changes to **OPEN** and shows a toast. No real downloads or payments. |
+| Tips | Eight tip cards that open Control Center, Split View, Search, and settings panes. |
 | Photos | Generated SVG art in Library, Favorites, and Albums views, with a full-screen viewer. |
 | Calculator | Working calculator with keyboard-style buttons. |
 | Weather | Four cities with hourly and 7-day forecasts and a city picker. |
@@ -57,11 +66,16 @@ npm run typecheck   # Type check only
 | Music | Simulated player with play/pause, next/previous, shuffle, repeat, like, and progress. No audio plays. |
 | Calendar | Month grid, event list, and add/delete events. |
 
+### Not included
+
+This demo does not have real Apple services or device hardware. It has no App Store installs, Siri, Apple Account or iCloud sync, Camera, Microphone, FaceTime, Phone, real push notifications, Face ID or Touch ID, home screen widgets, Slide Over, Stage Manager, or audio playback. Some features look like iOS but only show sample data.
+
 ## Data and privacy
 
-- Everything is a demo. Nothing is sent to Apple or any server.
+- Everything is a demo. It does not send data to Apple. Safari and Maps load real third-party websites in frames when you open them.
 - Sign-in is a mock form. The password is never stored.
-- Notes, events, account details, settings, and notifications are kept in your browser with `localStorage` under the key `ipados-web-state-v1`.
+- Notes, events, Messages chats, Reminders, the Freeform sketch, account details, settings, and notifications are kept in your browser with `localStorage` under the key `ipados-web-state-v1`.
+- Mail, Files, Stocks, and App Store use sample data that is not saved.
 - To erase everything, open **Settings → General → Transfer or Reset iPad → Erase All Content and Settings**, or clear site data in your browser.
 
 ## Deploy to GitHub Pages
@@ -87,6 +101,6 @@ src/
   icons.tsx          SVG icon set
   components/        Setup, Lock, Home, Dock, StatusBar, Control Center,
                      Notification Center, Spotlight, App Switcher, AppShell, UI
-  apps/              The nine apps and their metadata
-  styles/            base.css (system UI) and apps.css (app styles)
+  apps/              The 18 apps and their metadata
+  styles/            base.css (system UI), apps.css, and more-apps.css (app styles)
 ```

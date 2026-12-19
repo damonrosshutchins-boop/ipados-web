@@ -12,11 +12,12 @@ import { GridIcon, PencilIcon, SearchIcon } from '../icons';
 const PAGE_LABELS = ['Today View', 'Home Screen', 'App Library'];
 
 const LIBRARY_CATEGORIES: Array<{ name: string; apps: AppId[] }> = [
-  { name: 'Suggestions', apps: ['safari', 'notes', 'music', 'photos'] },
-  { name: 'Information', apps: ['weather', 'calendar'] },
-  { name: 'Creativity', apps: ['photos', 'music'] },
-  { name: 'Utilities', apps: ['calculator', 'clock'] },
-  { name: 'Productivity', apps: ['notes', 'safari'] },
+  { name: 'Suggestions', apps: ['safari', 'messages', 'notes', 'music'] },
+  { name: 'Communication', apps: ['messages', 'mail'] },
+  { name: 'Information', apps: ['weather', 'calendar', 'stocks', 'maps'] },
+  { name: 'Creativity', apps: ['photos', 'freeform', 'music'] },
+  { name: 'Productivity', apps: ['notes', 'reminders', 'files'] },
+  { name: 'Utilities', apps: ['calculator', 'clock', 'appstore', 'tips'] },
   { name: 'System', apps: ['settings'] },
 ];
 
