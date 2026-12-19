@@ -564,6 +564,46 @@
   font-weight: 700;
 }
 
+/* Sender name colors. Both themes stay readable on their own background. */
+.app-root {
+  --msg-sender-0: #ff9f0a;
+  --msg-sender-1: #30d158;
+  --msg-sender-2: #bf5af2;
+  --msg-sender-3: #409cff;
+  --msg-sender-4: #ff375f;
+  --msg-sender-5: #ffd60a;
+  --msg-sender-6: #64d2ff;
+  --msg-sender-7: #ff6482;
+  --msg-sender-8: #40c8e0;
+  --msg-sender-9: #b59469;
+}
+
+.app-root[data-theme='light'] {
+  --msg-sender-0: #9a4f00;
+  --msg-sender-1: #166a2b;
+  --msg-sender-2: #7b2fa0;
+  --msg-sender-3: #0a55bd;
+  --msg-sender-4: #b8173a;
+  --msg-sender-5: #6f5500;
+  --msg-sender-6: #0b6380;
+  --msg-sender-7: #a82756;
+  --msg-sender-8: #0e6670;
+  --msg-sender-9: #6a4a2a;
+}
+
+/* Hidden text for screen readers (live chat announcements). */
+.msg-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .msg-live-empty {
   padding: 26px 12px;
   text-align: center;

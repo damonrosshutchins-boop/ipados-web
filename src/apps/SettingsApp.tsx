@@ -1166,8 +1166,8 @@ function PrivacyPane() {
       </Group>
       <p className="s-note">
         Safari and Maps load real websites when you open them. Camera uses your device camera only after
-        you allow it. The Messages live chat sends your chat name and messages through free public test
-        brokers, where anyone can read them. Notes, events, photos, settings, and your demo account stay in
+        you allow it. The Messages live chat sends your chat name and messages through a free public test
+        broker, where anyone can read them. Notes, events, photos, settings, and your demo account stay in
         this browser's local storage.
       </p>
     </>
