@@ -6,31 +6,39 @@ import { LockStatusBar } from './StatusBar';
 import { NotificationCard } from './NotificationCard';
 import { PasscodePad } from './PasscodePad';
 import { CameraIcon, ChevronDownIcon, FlashlightIcon } from '../icons';
+import type { AppId } from '../types';
 
 export function LockScreen() {
-  const { state, unlock, toast } = useOS();
+  const { state, unlock, toast, openApp } = useOS();
   const now = useNow(1000);
   const [asking, setAsking] = useState(false);
   const [error, setError] = useState('');
   const [resetKey, setResetKey] = useState(0);
   const [flash, setFlash] = useState(false);
   const swipeStart = useRef<number | null>(null);
+  const pendingApp = useRef<AppId | null>(null);
   const hasPasscode = !!state.passcode;
 
-  const startUnlock = () => {
+  /* Open an app after unlock. The lock screen Camera button uses this. */
+  const startUnlock = (then?: AppId) => {
     if (hasPasscode) {
+      pendingApp.current = then ?? null;
       setError('');
       setResetKey((k) => k + 1);
       setAsking(true);
     } else {
       unlock();
+      if (then) openApp(then);
     }
   };
 
   const tryCode = (code: string) => {
     if (code === state.passcode) {
+      const next = pendingApp.current;
+      pendingApp.current = null;
       setAsking(false);
       unlock();
+      if (next) openApp(next);
     } else {
       setError('Incorrect Passcode. Try Again.');
       setResetKey((k) => k + 1);
@@ -86,14 +94,14 @@ export function LockScreen() {
             >
               <FlashlightIcon size={22} />
             </button>
-            <button type="button" className="lock-unlock-btn" onClick={startUnlock}>
+            <button type="button" className="lock-unlock-btn" onClick={() => startUnlock()}>
               <ChevronDownIcon size={16} style={{ transform: 'rotate(180deg)' }} />
               <span>Swipe up or click to unlock</span>
             </button>
             <button
               type="button"
               className="lock-corner"
-              onClick={() => toast('Camera is not included in this demo.')}
+              onClick={() => startUnlock('camera')}
               aria-label="Camera"
               title="Camera"
             >
@@ -109,6 +117,7 @@ export function LockScreen() {
             resetKey={resetKey}
             onComplete={tryCode}
             onCancel={() => {
+              pendingApp.current = null;
               setAsking(false);
               setError('');
             }}

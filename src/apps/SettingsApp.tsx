@@ -1165,8 +1165,9 @@ function PrivacyPane() {
         <Row title="Allow Apps to Request to Track" value="Off" />
       </Group>
       <p className="s-note">
-        This demo sends no data anywhere. Notes, events, photos, settings, and your demo account stay in
-        this browser's local storage.
+        Safari and Maps load real websites when you open them. Camera uses your device camera only after
+        you allow it. Notes, events, photos, settings, and your demo account stay in this browser's
+        local storage.
       </p>
     </>
   );

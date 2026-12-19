@@ -67,6 +67,14 @@ export function TipsApp() {
       run: () => openApp('freeform'),
     },
     {
+      id: 'camera',
+      icon: 'camera',
+      title: 'Take a real photo',
+      text: 'Camera uses your device camera. Tap the shutter to save a picture to Photos. Your browser asks for permission first.',
+      action: 'Open Camera',
+      run: () => openApp('camera'),
+    },
+    {
       id: 'real-web',
       icon: 'safari',
       title: 'Browse real websites',

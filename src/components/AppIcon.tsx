@@ -322,6 +322,24 @@ function TipsGlyph() {
   );
 }
 
+function CameraGlyph() {
+  return (
+    <svg viewBox="0 0 64 64" className="full" aria-hidden="true">
+      <path
+        d="M24 17.5l2.6-4.4a2.6 2.6 0 0 1 2.2-1.3h6.4a2.6 2.6 0 0 1 2.2 1.3l2.6 4.4h7.5A5.5 5.5 0 0 1 53 23v21.5A5.5 5.5 0 0 1 47.5 50h-31A5.5 5.5 0 0 1 11 44.5V23a5.5 5.5 0 0 1 5.5-5.5H24z"
+        fill="#2c2c30"
+      />
+      <circle cx="32" cy="33.5" r="12.2" fill="#141416" />
+      <circle cx="32" cy="33.5" r="9.4" fill="#3f5a86" />
+      <circle cx="32" cy="33.5" r="6.4" fill="#0d1220" />
+      <circle cx="32" cy="33.5" r="3.4" fill="#1f3358" />
+      <circle cx="28.6" cy="30.2" r="1.7" fill="#fff" fillOpacity="0.85" />
+      <circle cx="46.4" cy="23.6" r="1.9" fill="#ffcc00" />
+      <rect x="17.5" y="21.6" width="6" height="2.6" rx="1.3" fill="#8e8e93" />
+    </svg>
+  );
+}
+
 function glyphFor(id: AppId) {
   switch (id) {
     case 'settings':
@@ -332,6 +350,8 @@ function glyphFor(id: AppId) {
       return <NotesGlyph />;
     case 'photos':
       return <PhotosGlyph />;
+    case 'camera':
+      return <CameraGlyph />;
     case 'calculator':
       return <CalculatorGlyph />;
     case 'weather':

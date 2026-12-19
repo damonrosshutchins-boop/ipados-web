@@ -4,6 +4,7 @@ import { SettingsApp } from './SettingsApp';
 import { SafariApp } from './SafariApp';
 import { NotesApp } from './NotesApp';
 import { PhotosApp } from './PhotosApp';
+import { CameraApp } from './CameraApp';
 import { CalculatorApp } from './CalculatorApp';
 import { WeatherApp } from './WeatherApp';
 import { ClockApp } from './ClockApp';
@@ -24,6 +25,7 @@ export const APP_COMPONENTS: Record<AppId, ComponentType> = {
   safari: SafariApp,
   notes: NotesApp,
   photos: PhotosApp,
+  camera: CameraApp,
   calculator: CalculatorApp,
   weather: WeatherApp,
   clock: ClockApp,

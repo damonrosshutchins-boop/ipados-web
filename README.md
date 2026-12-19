@@ -32,7 +32,7 @@ npm run typecheck   # Type check only
 
 - **Setup Assistant**: 8 steps (language and region, Wi-Fi with password, transfer, Apple Account sign-in, terms, appearance, 4-digit passcode, welcome summary).
 - **Lock screen**: Clock, widgets, notifications, flashlight, and passcode unlock. Wrong codes show an error.
-- **Home screen**: Three pages you can scroll or switch with the page dots:
+- **Home screen**: Three pages you can drag, swipe, or switch with the page dots:
   - **Today View**: Weather, Calendar, Batteries, and Photos widgets.
   - **Home Screen**: App grid.
   - **App Library**: Apps grouped by category.
@@ -43,7 +43,7 @@ npm run typecheck   # Type check only
 - **Spotlight** (Dock Search): Finds apps, notes, settings panes, and events.
 - **Dark and light mode**, 8 CSS-gradient wallpapers, text size, bold text, reduce motion, 12/24-hour time, and more.
 
-### Apps (18)
+### Apps (19)
 
 | App | What it does |
 | --- | --- |
@@ -59,7 +59,8 @@ npm run typecheck   # Type check only
 | Freeform | Draw on a canvas with 7 colors and 3 line sizes. Includes Undo and Clear. The drawing is saved in your browser. |
 | App Store | Demo storefront with Today and Top Apps tabs. **GET** changes to **OPEN** and shows a toast. No real downloads or payments. |
 | Tips | Eight tip cards that open Control Center, Split View, Search, and settings panes. |
-| Photos | Generated SVG art in Library, Favorites, and Albums views, with a full-screen viewer. |
+| Photos | Generated SVG art plus real photos taken with Camera, in Library, Favorites, and Albums views, with a full-screen viewer. Camera photos can be deleted. |
+| Camera | Uses your device camera (asks for permission) with a live preview, shutter, camera flip, and a file picker fallback when no camera is found. Photos are scaled down and saved in Photos. |
 | Calculator | Working calculator with keyboard-style buttons. |
 | Weather | Four cities with hourly and 7-day forecasts and a city picker. |
 | Clock | World Clock (real time zones), Alarms with toggles, and a working Stopwatch with laps. |
@@ -68,13 +69,13 @@ npm run typecheck   # Type check only
 
 ### Not included
 
-This demo does not have real Apple services or device hardware. It has no App Store installs, Siri, Apple Account or iCloud sync, Camera, Microphone, FaceTime, Phone, real push notifications, Face ID or Touch ID, home screen widgets, Slide Over, Stage Manager, or audio playback. Some features look like iOS but only show sample data.
+This demo does not have real Apple services or most device hardware. It has no App Store installs, Siri, Apple Account or iCloud sync, Microphone, video recording, FaceTime, Phone, real push notifications, Face ID or Touch ID, home screen widgets, Slide Over, Stage Manager, or audio playback. Some features look like iOS but only show sample data.
 
 ## Data and privacy
 
-- Everything is a demo. It does not send data to Apple. Safari and Maps load real third-party websites in frames when you open them.
+- Everything is a demo. It does not send data to Apple. Safari and Maps load real third-party websites in frames when you open them. Camera uses your device camera only after you allow it.
 - Sign-in is a mock form. The password is never stored.
-- Notes, events, Messages chats, Reminders, the Freeform sketch, account details, settings, and notifications are kept in your browser with `localStorage` under the key `ipados-web-state-v1`.
+- Notes, events, Messages chats, Reminders, the Freeform sketch, camera photos (up to 8, scaled down), account details, settings, and notifications are kept in your browser with `localStorage` under the key `ipados-web-state-v1`.
 - Mail, Files, Stocks, and App Store use sample data that is not saved.
 - To erase everything, open **Settings → General → Transfer or Reset iPad → Erase All Content and Settings**, or clear site data in your browser.
 
@@ -101,6 +102,6 @@ src/
   icons.tsx          SVG icon set
   components/        Setup, Lock, Home, Dock, StatusBar, Control Center,
                      Notification Center, Spotlight, App Switcher, AppShell, UI
-  apps/              The 18 apps and their metadata
+  apps/              The 19 apps and their metadata
   styles/            base.css (system UI), apps.css, and more-apps.css (app styles)
 ```

@@ -67,6 +67,7 @@ export function createDefaultState(): OSState {
       notes: true,
       calendar: true,
       photos: true,
+      camera: true,
       music: true,
       weather: true,
       settings: true,
@@ -89,7 +90,7 @@ export function createDefaultState(): OSState {
           'This is a fan-made simulation of iPadOS that runs in your browser.\n\n' +
           'Things to try:\n' +
           '• Open apps from the Home screen or the Dock.\n' +
-          '• Swipe or click the page dots to see Today View and the App Library.\n' +
+          '• Swipe, drag, or click the page dots to see Today View and the App Library.\n' +
           '• Pull down from the top-right corner for Control Center.\n' +
           '• Pull down from the top-left corner for Notification Center.\n' +
           '• Open Settings to change the wallpaper, theme, passcode, and more.\n' +
@@ -214,6 +215,7 @@ const APP_IDS: AppId[] = [
   'safari',
   'notes',
   'photos',
+  'camera',
   'calculator',
   'weather',
   'clock',
@@ -351,6 +353,9 @@ function sanitizeState(parsed: Partial<OSState>, base: OSState): OSState {
           style: clampNum(ph.style, 0, 0, 11),
           favorite: ph.favorite === true,
           date: typeof ph.date === 'string' ? ph.date : '',
+          ...(typeof ph.src === 'string' && ph.src.startsWith('data:image/')
+            ? { src: ph.src }
+            : {}),
         }))
     : base.photos;
   merged.notifications = Array.isArray(p.notifications)

@@ -8,7 +8,7 @@ import {
   WifiIcon,
 } from '../icons';
 
-const DARK_APPS = new Set(['calculator', 'photos', 'weather']);
+const DARK_APPS = new Set(['calculator', 'camera', 'photos', 'weather']);
 
 export function StatusBar() {
   const { state, activeApp, splitApp, toggleCC, toggleNC } = useOS();

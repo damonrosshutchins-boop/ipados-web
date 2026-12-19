@@ -183,7 +183,7 @@ export function ControlCenter() {
           <CircleButton
             icon={<CameraIcon size={20} />}
             label="Camera"
-            onClick={() => toast('Camera is not included in this demo.')}
+            onClick={() => openApp('camera')}
           />
         </div>
       </aside>

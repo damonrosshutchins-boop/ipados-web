@@ -3,6 +3,7 @@ export type AppId =
   | 'safari'
   | 'notes'
   | 'photos'
+  | 'camera'
   | 'calculator'
   | 'weather'
   | 'clock'
@@ -53,6 +54,8 @@ export interface Photo {
   title: string;
   favorite: boolean;
   date: string;
+  /** JPEG data URL for photos taken with Camera. Not set for generated artwork. */
+  src?: string;
 }
 
 export interface OSNotification {

@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type MouseEvent as ReactMouseEvent,
+  type PointerEvent as ReactPointerEvent,
+} from 'react';
 import { useOS } from '../state';
 import { dateKey, formatDateLong, formatHHMM, parseDateKey, useNow } from '../hooks';
 import { APP_LIST, APP_NAMES, HOME_APPS } from '../apps/meta';
@@ -15,7 +21,7 @@ export const LIBRARY_CATEGORIES: Array<{ name: string; apps: AppId[] }> = [
   { name: 'Suggestions', apps: ['safari', 'messages', 'notes', 'music'] },
   { name: 'Communication', apps: ['messages', 'mail'] },
   { name: 'Information', apps: ['weather', 'calendar', 'stocks', 'maps'] },
-  { name: 'Creativity', apps: ['photos', 'freeform', 'music'] },
+  { name: 'Creativity', apps: ['photos', 'camera', 'freeform', 'music'] },
   { name: 'Productivity', apps: ['notes', 'reminders', 'files'] },
   { name: 'Utilities', apps: ['calculator', 'clock', 'appstore', 'tips'] },
   { name: 'System', apps: ['settings'] },
@@ -153,6 +159,9 @@ export function HomeScreen() {
   const [page, setPage] = useState(1);
   const pageRef = useRef(1);
   pageRef.current = page;
+  const dragRef = useRef<{ id: number; startX: number; startLeft: number; moved: boolean } | null>(null);
+  const suppressClickRef = useRef(false);
+  const snapTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     const el = scrollerRef.current;
@@ -180,9 +189,115 @@ export function HomeScreen() {
     if (p !== pageRef.current && p >= 0 && p <= 2) setPage(p);
   };
 
+  const stopSnapTimer = () => {
+    if (snapTimerRef.current) {
+      window.clearTimeout(snapTimerRef.current);
+      snapTimerRef.current = null;
+    }
+  };
+
+  const lastPage = PAGE_LABELS.length - 1;
+  const clampPage = (p: number) => Math.max(0, Math.min(lastPage, p));
+
+  /* Touch screens use the native swipe. A mouse or pen drag moves the page by hand. */
+  const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'touch') return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    const el = scrollerRef.current;
+    if (!el) return;
+    dragRef.current = { id: e.pointerId, startX: e.clientX, startLeft: el.scrollLeft, moved: false };
+  };
+
+  const onPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const d = dragRef.current;
+    const el = scrollerRef.current;
+    if (!d || !el || d.id !== e.pointerId) return;
+    const dx = e.clientX - d.startX;
+    if (!d.moved) {
+      if (Math.abs(dx) < 8) return;
+      d.moved = true;
+      suppressClickRef.current = true;
+      stopSnapTimer();
+      el.classList.add('dragging');
+      try {
+        el.setPointerCapture(e.pointerId);
+      } catch {
+        /* The pointer may no longer be active. */
+      }
+    }
+    const max = Math.max(0, el.scrollWidth - el.clientWidth);
+    el.scrollLeft = Math.max(0, Math.min(max, d.startLeft - dx));
+  };
+
+  const onPointerUp = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const d = dragRef.current;
+    const el = scrollerRef.current;
+    if (!d || !el || d.id !== e.pointerId) return;
+    dragRef.current = null;
+    if (!d.moved) return;
+    try {
+      if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId);
+    } catch {
+      /* Ignore a pointer that is already gone. */
+    }
+    const w = Math.max(1, el.clientWidth);
+    const dx = e.clientX - d.startX;
+    const startPage = clampPage(Math.round(d.startLeft / w));
+    const threshold = Math.max(48, w * 0.1);
+    let target = startPage;
+    if (dx <= -threshold) target = startPage + 1;
+    else if (dx >= threshold) target = startPage - 1;
+    goToPage(clampPage(target));
+    if (state.reduceMotion) {
+      el.classList.remove('dragging');
+    } else {
+      snapTimerRef.current = window.setTimeout(() => {
+        el.classList.remove('dragging');
+        snapTimerRef.current = null;
+      }, 520);
+    }
+    window.setTimeout(() => {
+      suppressClickRef.current = false;
+    }, 80);
+  };
+
+  const onPointerCancel = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const d = dragRef.current;
+    const el = scrollerRef.current;
+    if (!d || !el || d.id !== e.pointerId) return;
+    dragRef.current = null;
+    if (!d.moved) return;
+    goToPage(clampPage(Math.round(d.startLeft / Math.max(1, el.clientWidth))));
+    stopSnapTimer();
+    snapTimerRef.current = window.setTimeout(
+      () => {
+        el.classList.remove('dragging');
+        snapTimerRef.current = null;
+      },
+      state.reduceMotion ? 0 : 520,
+    );
+    suppressClickRef.current = false;
+  };
+
+  const onScrollerClickCapture = (e: ReactMouseEvent<HTMLDivElement>) => {
+    if (suppressClickRef.current) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  };
+
   return (
     <div className="home-screen">
-      <div className="home-scroller" ref={scrollerRef} onScroll={onScroll}>
+      <div
+        className="home-scroller"
+        ref={scrollerRef}
+        onScroll={onScroll}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerCancel}
+        onClickCapture={onScrollerClickCapture}
+      >
         {/* ---------- Today View ---------- */}
         <section className="home-page today-page" aria-label="Today View">
           <div className="today-inner">
