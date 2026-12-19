@@ -47,7 +47,7 @@ npm run typecheck   # Type check only
 
 | App | What it does |
 | --- | --- |
-| Settings | 18 panes plus Apple Account: Wi-Fi, Bluetooth, Cellular, Notifications, Sounds, Focus, Screen Time, General (About, Software Update, Storage, Date & Time, Language & Region, Transfer or Reset), Display & Brightness, Home Screen & App Library, Multitasking & Gestures, Accessibility, Wallpaper, Battery, Privacy & Security, Passcode, Apple Pencil, Siri. Notifications lists all 18 apps. Includes a settings search. Some switches (Siri, Apple Pencil, Slide Over, and others marked "demo") are visual only and reset when you leave the pane. |
+| Settings | 18 panes plus Apple Account: Wi-Fi, Bluetooth, Cellular, Notifications, Sounds, Focus, Screen Time, General (About, Software Update, Storage, Date & Time, Language & Region, Transfer or Reset), Display & Brightness, Home Screen & App Library, Multitasking & Gestures, Accessibility, Wallpaper, Battery, Privacy & Security, Passcode, Apple Pencil, Siri. Notifications lists all 19 apps. Includes a settings search. Some switches (Siri, Apple Pencil, Slide Over, and others marked "demo") are visual only and reset when you leave the pane. |
 | Safari | Real web browser. Loads real sites in a frame, with Back, Forward, Reload, Copy link, and Open in New Tab. Favorites open working sites (Wikipedia, Bing, Example, OpenStreetMap, Weather.gov). Text that is not a web address runs a Bing search. Sites that do not allow framing (apple.com, github.com, google.com, and others) show a notice with an **Open in New Tab** button. Other sites show a bar above the page with **Open in New Tab** in case the page stays blank. Needs a network connection. |
 | Messages | Three demo chats (Maya Chen, Dad, Design Team). Send messages, search chats, and switch threads. Messages are saved in your browser. |
 | Mail | Three-pane demo mailbox with Inbox, Sent, Drafts, and Trash. Read, mark unread, move to Trash, and compose new mail. Sample mail loads again when you reopen the app. |
@@ -58,9 +58,9 @@ npm run typecheck   # Type check only
 | Stocks | Seven made-up tickers with watchlist sparklines, a price chart, five time ranges, key stats, and news headlines. Sample data only. Not real market prices. |
 | Freeform | Draw on a canvas with 7 colors and 3 line sizes. Includes Undo and Clear. The drawing is saved in your browser. |
 | App Store | Demo storefront with Today and Top Apps tabs. **GET** changes to **OPEN** and shows a toast. No real downloads or payments. |
-| Tips | Eight tip cards that open Control Center, Split View, Search, and settings panes. |
+| Tips | Nine tip cards that open Control Center, Split View, Search, Camera, Safari, Freeform, and settings panes. |
 | Photos | Generated SVG art plus real photos taken with Camera, in Library, Favorites, and Albums views, with a full-screen viewer. Camera photos can be deleted. |
-| Camera | Uses your device camera (asks for permission) with a live preview, shutter, camera flip, and a file picker fallback when no camera is found. Photos are scaled down and saved in Photos. |
+| Camera | Uses your device camera (asks for permission) with a live preview, shutter, camera flip, and a file picker fallback when no camera is found. Photos are scaled down and saved in Photos. The last 8 camera photos are kept, and older ones are removed when storage is low. |
 | Calculator | Working calculator with keyboard-style buttons. |
 | Weather | Four cities with hourly and 7-day forecasts and a city picker. |
 | Clock | World Clock (real time zones), Alarms with toggles, and a working Stopwatch with laps. |
@@ -75,7 +75,7 @@ This demo does not have real Apple services or most device hardware. It has no A
 
 - Everything is a demo. It does not send data to Apple. Safari and Maps load real third-party websites in frames when you open them. Camera uses your device camera only after you allow it.
 - Sign-in is a mock form. The password is never stored.
-- Notes, events, Messages chats, Reminders, the Freeform sketch, camera photos (up to 8, scaled down), account details, settings, and notifications are kept in your browser with `localStorage` under the key `ipados-web-state-v1`.
+- Notes, events, Messages chats, Reminders, the Freeform sketch, camera photos (up to 8, scaled down to 1024 px), account details, settings, and notifications are kept in your browser with `localStorage` under the key `ipados-web-state-v1`.
 - Mail, Files, Stocks, and App Store use sample data that is not saved.
 - To erase everything, open **Settings → General → Transfer or Reset iPad → Erase All Content and Settings**, or clear site data in your browser.
 

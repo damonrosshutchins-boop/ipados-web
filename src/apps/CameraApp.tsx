@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { useOS } from '../state';
-import { dateKey, uid } from '../hooks';
+import { dateKey, formatTime, uid } from '../hooks';
 import { CameraIcon, ImageIcon } from '../icons';
 import type { Photo } from '../types';
 
@@ -8,9 +8,13 @@ type Status = 'starting' | 'live' | 'error';
 type Facing = 'user' | 'environment';
 
 const MAX_CAMERA_PHOTOS = 8;
-const MAX_SIDE = 1280;
+const MAX_SIDE = 1024;
 const MAX_FILE_MB = 20;
-const JPEG_QUALITY = 0.8;
+const JPEG_QUALITY = 0.78;
+/* Total size of the saved camera photos, in base64 characters. Keeps browser storage safe. */
+const MAX_CAMERA_CHARS = 1_900_000;
+const BLOCKED_MSG =
+  'Camera access is blocked. Allow camera access in your browser site settings, then tap Try Again.';
 
 function stopStream(stream: MediaStream | null) {
   if (stream) stream.getTracks().forEach((t) => t.stop());
@@ -87,6 +91,8 @@ export function CameraApp() {
   const streamRef = useRef<MediaStream | null>(null);
   const startingRef = useRef(0);
   const flashTimer = useRef<number | null>(null);
+  /* Two saves can happen before React updates state.photos (for example two quick file picks). */
+  const pendingPhotosRef = useRef<Photo[] | null>(null);
   const [status, setStatus] = useState<Status>('starting');
   const [errorMsg, setErrorMsg] = useState('');
   const [facing, setFacing] = useState<Facing>('user');
@@ -118,9 +124,7 @@ export function CameraApp() {
     if (token !== startingRef.current) return;
     if (blocked) {
       setStatus('error');
-      setErrorMsg(
-        'Camera access is blocked. Allow camera access in your browser site settings, then tap Try Again.',
-      );
+      setErrorMsg(BLOCKED_MSG);
       return;
     }
     try {
@@ -166,8 +170,7 @@ export function CameraApp() {
       const name = (err as DOMException)?.name ?? '';
       let message = 'The camera could not start. Tap Try Again, or use Choose Photo File instead.';
       if (name === 'NotAllowedError' || name === 'SecurityError' || name === 'PermissionDeniedError') {
-        message =
-          'Camera access is blocked. Allow camera access in your browser site settings, then tap Try Again.';
+        message = BLOCKED_MSG;
       } else if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
         message =
           'No camera was found on this device. Connect a camera, or use Choose Photo File instead.';
@@ -201,23 +204,43 @@ export function CameraApp() {
     }, 220);
   };
 
+  useEffect(() => {
+    pendingPhotosRef.current = null;
+  }, [state.photos]);
+
   const savePhoto = (dataUrl: string) => {
     const now = new Date();
     const photo: Photo = {
       id: uid('cam'),
       style: 0,
-      title: `Camera Photo ${now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}`,
+      title: `Camera Photo ${formatTime(now, state.hour24)}`,
       favorite: false,
       date: dateKey(now),
       src: dataUrl,
     };
-    const camPhotos = state.photos.filter((p) => !!p.src);
-    const dropId =
-      camPhotos.length >= MAX_CAMERA_PHOTOS ? camPhotos[camPhotos.length - 1].id : null;
-    update((s) => ({ photos: [photo, ...s.photos.filter((p) => p.id !== dropId)] }));
+    /* Keep at most 8 camera photos and stay inside the browser storage limit. */
+    const base = pendingPhotosRef.current ?? state.photos;
+    const dropIds = new Set<string>();
+    let used = dataUrl.length;
+    let kept = 1;
+    let full = false;
+    for (const p of base) {
+      if (!p.src) continue;
+      if (!full && kept < MAX_CAMERA_PHOTOS && used + p.src.length <= MAX_CAMERA_CHARS) {
+        used += p.src.length;
+        kept += 1;
+      } else {
+        full = true;
+        dropIds.add(p.id);
+      }
+    }
+    pendingPhotosRef.current = [photo, ...base.filter((p) => !dropIds.has(p.id))];
+    update((s) => ({
+      photos: [photo, ...s.photos.filter((p) => p.id !== photo.id && !dropIds.has(p.id))],
+    }));
     toast(
-      dropId
-        ? 'Photo saved to Photos. The oldest camera photo was removed.'
+      dropIds.size > 0
+        ? 'Photo saved to Photos. Older camera photos were removed to make room.'
         : 'Photo saved to Photos',
     );
   };
@@ -380,7 +403,6 @@ export function CameraApp() {
         ref={fileRef}
         type="file"
         accept="image/*"
-        capture="environment"
         className="camera-file"
         onChange={onFile}
         tabIndex={-1}

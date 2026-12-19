@@ -2421,24 +2421,6 @@
   gap: 10px;
 }
 
-.tip-icon {
-  width: 40px;
-  height: 40px;
-  flex: none;
-  display: grid;
-  place-items: center;
-  border-radius: 11px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
-}
-
-.tip-icon-white {
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
-}
-
 .tip-card h2 {
   font-size: 1rem;
   font-weight: 700;

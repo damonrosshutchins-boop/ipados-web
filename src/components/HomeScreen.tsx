@@ -161,39 +161,84 @@ export function HomeScreen() {
   pageRef.current = page;
   const dragRef = useRef<{ id: number; startX: number; startLeft: number; moved: boolean } | null>(null);
   const suppressClickRef = useRef(false);
-  const snapTimerRef = useRef<number | null>(null);
+  const suppressTimerRef = useRef<number | null>(null);
+  /* The page a click or drag asked for while the scroller is still moving there. */
+  const targetRef = useRef<number | null>(null);
+  const settleTimerRef = useRef<number | null>(null);
+
+  const clearTimer = (ref: { current: number | null }) => {
+    if (ref.current) {
+      window.clearTimeout(ref.current);
+      ref.current = null;
+    }
+  };
+
+  /* Finish a page move: turn scroll snapping back on at the target page. */
+  const settle = () => {
+    clearTimer(settleTimerRef);
+    const el = scrollerRef.current;
+    const target = targetRef.current;
+    targetRef.current = null;
+    if (!el) return;
+    el.classList.remove('dragging');
+    /* If the smooth scroll did not finish, jump to the target page. */
+    if (target !== null) {
+      const want = el.clientWidth * target;
+      if (Math.abs(el.scrollLeft - want) > 1) el.scrollLeft = want;
+    }
+  };
 
   useEffect(() => {
     const el = scrollerRef.current;
     if (el) el.scrollLeft = el.clientWidth;
     const onResize = () => {
+      targetRef.current = null;
+      clearTimer(settleTimerRef);
       const e2 = scrollerRef.current;
-      if (e2) e2.scrollLeft = e2.clientWidth * pageRef.current;
+      if (e2) {
+        e2.classList.remove('dragging');
+        e2.scrollLeft = e2.clientWidth * pageRef.current;
+      }
     };
     window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
+    return () => {
+      window.removeEventListener('resize', onResize);
+      clearTimer(settleTimerRef);
+      clearTimer(suppressTimerRef);
+    };
   }, []);
 
   const goToPage = (p: number) => {
     const el = scrollerRef.current;
     if (!el) return;
     const target = Math.max(0, Math.min(2, p));
-    el.scrollTo({ left: el.clientWidth * target, behavior: state.reduceMotion ? 'auto' : 'smooth' });
+    const want = el.clientWidth * target;
     setPage(target);
+    targetRef.current = target;
+    clearTimer(settleTimerRef);
+    if (state.reduceMotion || Math.abs(el.scrollLeft - want) <= 1) {
+      el.scrollLeft = want;
+      settle();
+      return;
+    }
+    /* Keep snapping off while the smooth scroll runs so it cannot pull back. */
+    el.classList.add('dragging');
+    el.scrollTo({ left: want, behavior: 'smooth' });
+    settleTimerRef.current = window.setTimeout(settle, 1400);
   };
 
   const onScroll = () => {
     const el = scrollerRef.current;
     if (!el) return;
+    if (dragRef.current?.moved) return;
+    const target = targetRef.current;
+    if (target !== null) {
+      /* Ignore the pages passing by. Settle when the smooth scroll arrives. */
+      if (Math.abs(el.scrollLeft - el.clientWidth * target) <= 1) settle();
+      return;
+    }
     const p = Math.round(el.scrollLeft / Math.max(1, el.clientWidth));
     if (p !== pageRef.current && p >= 0 && p <= 2) setPage(p);
-  };
-
-  const stopSnapTimer = () => {
-    if (snapTimerRef.current) {
-      window.clearTimeout(snapTimerRef.current);
-      snapTimerRef.current = null;
-    }
   };
 
   const lastPage = PAGE_LABELS.length - 1;
@@ -217,7 +262,8 @@ export function HomeScreen() {
       if (Math.abs(dx) < 8) return;
       d.moved = true;
       suppressClickRef.current = true;
-      stopSnapTimer();
+      targetRef.current = null;
+      clearTimer(settleTimerRef);
       el.classList.add('dragging');
       try {
         el.setPointerCapture(e.pointerId);
@@ -248,16 +294,10 @@ export function HomeScreen() {
     if (dx <= -threshold) target = startPage + 1;
     else if (dx >= threshold) target = startPage - 1;
     goToPage(clampPage(target));
-    if (state.reduceMotion) {
-      el.classList.remove('dragging');
-    } else {
-      snapTimerRef.current = window.setTimeout(() => {
-        el.classList.remove('dragging');
-        snapTimerRef.current = null;
-      }, 520);
-    }
-    window.setTimeout(() => {
+    clearTimer(suppressTimerRef);
+    suppressTimerRef.current = window.setTimeout(() => {
       suppressClickRef.current = false;
+      suppressTimerRef.current = null;
     }, 80);
   };
 
@@ -268,14 +308,7 @@ export function HomeScreen() {
     dragRef.current = null;
     if (!d.moved) return;
     goToPage(clampPage(Math.round(d.startLeft / Math.max(1, el.clientWidth))));
-    stopSnapTimer();
-    snapTimerRef.current = window.setTimeout(
-      () => {
-        el.classList.remove('dragging');
-        snapTimerRef.current = null;
-      },
-      state.reduceMotion ? 0 : 520,
-    );
+    clearTimer(suppressTimerRef);
     suppressClickRef.current = false;
   };
 
