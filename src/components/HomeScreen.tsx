@@ -9,6 +9,7 @@ import { useOS } from '../state';
 import { dateKey, formatDateLong, formatHHMM, parseDateKey, useMediaQuery, useNow } from '../hooks';
 import { APP_LIST, APP_NAMES, WIDGET_APP, WIDGET_NAMES } from '../apps/meta';
 import type { AppId, HomeItem } from '../types';
+import { homeGridDims, packHomeItems } from '../homeLayout';
 import { AppIcon } from './AppIcon';
 import { PhotoArt } from './PhotoArt';
 import { Dock } from './Dock';
@@ -158,56 +159,27 @@ function DockLabel({ id }: { id: AppId }) {
   return <span className="app-label">{APP_NAMES[id]}</span>;
 }
 
-/** The grid cells an item takes: apps are 1x1, small widgets 2x2, medium widgets 4x2. */
-function itemCells(item: HomeItem, cols: number): { w: number; h: number } {
-  if (item.type === 'app') return { w: 1, h: 1 };
-  if (item.size === 'medium') return { w: Math.min(4, cols), h: 2 };
-  return { w: Math.min(2, cols), h: 2 };
-}
-
-/**
- * Dense row-major packing that matches CSS grid-auto-flow: row dense.
- * Returns the ids of the items that fit on the grid.
- */
-function packHomeItems(items: HomeItem[], cols: number, rows: number): Set<string> {
-  const grid: boolean[][] = Array.from({ length: rows }, () => Array<boolean>(cols).fill(false));
-  const fit = new Set<string>();
-  for (const item of items) {
-    const { w, h } = itemCells(item, cols);
-    let placed = false;
-    for (let r = 0; r + h <= rows && !placed; r++) {
-      for (let c = 0; c + w <= cols && !placed; c++) {
-        let free = true;
-        for (let rr = r; rr < r + h && free; rr++) {
-          for (let cc = c; cc < c + w; cc++) {
-            if (grid[rr][cc]) {
-              free = false;
-              break;
-            }
-          }
-        }
-        if (free) {
-          for (let rr = r; rr < r + h; rr++) {
-            for (let cc = c; cc < c + w; cc++) grid[rr][cc] = true;
-          }
-          fit.add(item.id);
-          placed = true;
-        }
-      }
-    }
-  }
-  return fit;
-}
-
 export function HomeScreen() {
-  const { state, activeApp, openApp, openSpotlight, openSwitcher, removeHomeItem, moveHomeItem, toast } = useOS();
+  const { state, activeApp, openApp, openSpotlight, openSwitcher, addHomeApp, removeHomeItem, moveHomeItem, toast } =
+    useOS();
   const now = useNow(30000);
   const narrow = useMediaQuery('(max-width: 760px)');
   const tall = useMediaQuery('(min-height: 950px)');
-  const cols = narrow ? 4 : 5;
-  const rows = tall ? 6 : narrow ? 5 : 4;
+  const { cols, rows } = homeGridDims(narrow, tall);
   const visible = packHomeItems(state.homeItems, cols, rows);
-  const hiddenCount = state.homeItems.length - visible.size;
+  const hiddenApps = state.homeItems.filter((it) => it.type === 'app' && !visible.has(it.id)).length;
+  const hiddenWidgets = state.homeItems.filter((it) => it.type === 'widget' && !visible.has(it.id)).length;
+  const hiddenCount = hiddenApps + hiddenWidgets;
+  const hiddenNote =
+    hiddenCount === 0
+      ? null
+      : hiddenWidgets > 0 && hiddenApps > 0
+        ? `${hiddenCount} items do not fit on this page. Apps stay in the App Library; remove an item to show the hidden widgets.`
+        : hiddenWidgets > 0
+          ? `${hiddenWidgets === 1 ? '1 widget does not' : `${hiddenWidgets} widgets do not`} fit on this page. Remove an item to show ${hiddenWidgets === 1 ? 'it' : 'them'}.`
+          : `${hiddenCount === 1 ? '1 item does not' : `${hiddenCount} items do not`} fit on this page. Apps stay in the App Library.`;
+  const onHomeIds = new Set<string>();
+  for (const it of state.homeItems) if (it.type === 'app') onHomeIds.add(it.app);
 
   const scrollerRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
@@ -221,6 +193,8 @@ export function HomeScreen() {
   editingRef.current = editing;
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [dragId, setDragId] = useState<string | null>(null);
+  const addWidgetRef = useRef<HTMLButtonElement>(null);
+  const galleryWasOpenRef = useRef(false);
 
   const dragRef = useRef<{
     id: number;
@@ -327,6 +301,12 @@ export function HomeScreen() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [editing, galleryOpen]);
+
+  /* Put focus back on "Add Widget" when the gallery closes. */
+  useEffect(() => {
+    if (galleryWasOpenRef.current && !galleryOpen && editing) addWidgetRef.current?.focus();
+    galleryWasOpenRef.current = galleryOpen;
+  }, [galleryOpen, editing]);
 
   const goToPage = (p: number) => {
     const el = scrollerRef.current;
@@ -599,6 +579,7 @@ export function HomeScreen() {
       <div
         className="home-scroller"
         ref={scrollerRef}
+        aria-hidden={galleryOpen || undefined}
         onScroll={onScroll}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -722,16 +703,31 @@ export function HomeScreen() {
                   <div className="library-card-title">{cat.name}</div>
                   <div className="library-card-apps">
                     {cat.apps.map((id) => (
-                      <button
-                        key={id}
-                        type="button"
-                        className="library-app"
-                        onClick={() => openApp(id)}
-                        aria-label={`Open ${APP_NAMES[id]}`}
-                      >
-                        <AppIcon id={id} size={50} />
-                        <span>{APP_NAMES[id]}</span>
-                      </button>
+                      <div key={id} className="library-app-wrap">
+                        <button
+                          type="button"
+                          className="library-app"
+                          onClick={() => openApp(id)}
+                          aria-label={`Open ${APP_NAMES[id]}`}
+                        >
+                          <AppIcon id={id} size={50} />
+                          <span>{APP_NAMES[id]}</span>
+                        </button>
+                        {!onHomeIds.has(id) && (
+                          <button
+                            type="button"
+                            className="library-add-btn"
+                            onClick={() => {
+                              addHomeApp(id);
+                              toast(`${APP_NAMES[id]} added to Home Screen`);
+                            }}
+                            aria-label={`Add ${APP_NAMES[id]} to Home Screen`}
+                          >
+                            <PlusIcon size={10} />
+                            <span>Add</span>
+                          </button>
+                        )}
+                      </div>
                     ))}
                   </div>
                 </div>
@@ -743,9 +739,17 @@ export function HomeScreen() {
       </div>
 
       {page === 1 && (
-        <div className={`home-edit-ui${editing ? ' is-editing' : ''}`}>
+        <div
+          className={`home-edit-ui${editing ? ' is-editing' : ''}`}
+          aria-hidden={galleryOpen || undefined}
+        >
           {editing && (
-            <button type="button" className="home-edit-pill" onClick={() => setGalleryOpen(true)}>
+            <button
+              type="button"
+              className="home-edit-pill"
+              onClick={() => setGalleryOpen(true)}
+              ref={addWidgetRef}
+            >
               <PlusIcon size={15} />
               <span>Add Widget</span>
             </button>
@@ -767,17 +771,20 @@ export function HomeScreen() {
         </div>
       )}
 
-      {page === 1 && editing && hiddenCount > 0 && (
-        <div className="home-hidden-note" role="status">
-          {hiddenCount === 1
-            ? '1 item does not fit on this page. Apps stay in the App Library.'
-            : `${hiddenCount} items do not fit on this page. Apps stay in the App Library.`}
+      {page === 1 && editing && hiddenNote && (
+        <div className="home-hidden-note" role="status" aria-hidden={galleryOpen || undefined}>
+          {hiddenNote}
         </div>
       )}
 
-      {galleryOpen && <WidgetGallery onClose={() => setGalleryOpen(false)} />}
+      {galleryOpen && <WidgetGallery onClose={() => setGalleryOpen(false)} cols={cols} rows={rows} />}
 
-      <div className="page-dots" role="tablist" aria-label="Home screen pages">
+      <div
+        className="page-dots"
+        role="tablist"
+        aria-label="Home screen pages"
+        aria-hidden={galleryOpen || undefined}
+      >
         {PAGE_LABELS.map((label, i) => (
           <button
             key={label}

@@ -1404,10 +1404,6 @@ p {
   font-variant-numeric: tabular-nums;
 }
 
-.hw-bat-card .hw-bat-mini {
-  grid-area: auto;
-}
-
 /* Photos widget */
 
 .hw-photos {
@@ -1889,10 +1885,30 @@ p {
   flex: none;
 }
 
+.wg-preview-wrap {
+  container-type: inline-size;
+}
+
 .wg-preview {
   flex: none;
   border-radius: 24px;
   overflow: hidden;
+}
+
+/* Wide layouts that are too narrow for the 514 px Medium preview scale it down to fit. */
+@container (max-width: 559px) {
+  .wg-preview.is-medium {
+    zoom: 0.8;
+  }
+  .wg-preview.is-small {
+    zoom: 0.85;
+  }
+}
+
+@container (max-width: 470px) {
+  .wg-preview.is-medium {
+    zoom: 0.68;
+  }
 }
 
 .wg-scale-note {
@@ -2029,6 +2045,14 @@ p {
   flex-wrap: wrap;
 }
 
+.library-app-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  width: 64px;
+}
+
 .library-app {
   display: flex;
   flex-direction: column;
@@ -2038,6 +2062,24 @@ p {
   padding: 0;
   border: none;
   background: transparent;
+}
+
+.library-add-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  background: rgba(10, 132, 255, 0.78);
+  color: #fff;
+  font-size: 0.62rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.library-add-btn:hover {
+  background: #0a84ff;
 }
 
 .library-app .app-icon {
@@ -4705,7 +4747,7 @@ p {
   .wg-preview.is-medium {
     zoom: 0.58;
   }
-  .hw-clock-small .hw-clock-dial {
+  .hw-clock.hw-small .hw-clock-dial {
     width: 132px;
     height: 132px;
   }

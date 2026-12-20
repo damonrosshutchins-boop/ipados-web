@@ -5,15 +5,6 @@ import { PhotoArt } from './PhotoArt';
 import { BatteryIcon, GridIcon, PencilIcon } from '../icons';
 import { WEATHER_CITIES, weatherIconChar } from '../apps/weatherData';
 
-export const WIDGET_DESCRIPTIONS: Record<WidgetKind, string> = {
-  clock: 'Analog clock with the time and date.',
-  weather: 'Current conditions and the hourly forecast.',
-  calendar: 'Today’s date and your upcoming events.',
-  batteries: 'Battery levels for iPad and accessories.',
-  photos: 'A mosaic of photos from your library.',
-  notes: 'Your most recent note at a glance.',
-};
-
 /* ---------- Clock ---------- */
 
 function AnalogClockFace({ now }: { now: Date }) {
@@ -99,18 +90,12 @@ function ClockWidget({ size }: { size: WidgetSize }) {
 
 /* ---------- Weather ---------- */
 
-const HOUR_LABELS: Record<string, string> = {};
-
 function hourLabel(time: string, hour: number | null, hour24: boolean): string {
   if (time === 'Now' || hour === null) return time;
-  const key = `${hour}-${hour24}`;
-  if (!HOUR_LABELS[key]) {
-    HOUR_LABELS[key] = new Date(2026, 0, 1, hour, 0).toLocaleTimeString('en-US', {
-      hour: 'numeric',
-      hourCycle: hour24 ? 'h23' : 'h12',
-    });
-  }
-  return HOUR_LABELS[key];
+  return new Date(2026, 0, 1, hour, 0).toLocaleTimeString('en-US', {
+    hour: 'numeric',
+    hourCycle: hour24 ? 'h23' : 'h12',
+  });
 }
 
 function WeatherWidget({ size }: { size: WidgetSize }) {

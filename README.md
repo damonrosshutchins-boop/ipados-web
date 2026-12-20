@@ -34,11 +34,11 @@ npm run typecheck   # Type check only
 - **Lock screen**: Clock, widgets, notifications, flashlight, and passcode unlock. Wrong codes show an error.
 - **Home screen**: Three pages you can drag, swipe, or switch with the page dots:
   - **Today View**: Weather, Calendar, Batteries, and Photos widgets.
-  - **Home Screen**: App grid with widgets you can add, move, and remove in edit mode. Widgets: Clock, Weather, Calendar, Batteries, Photos, and Notes, each in Small and Medium sizes. Apps that do not fit stay in the App Library.
+  - **Home Screen**: App grid with widgets you can add, move, and remove in edit mode. Widgets: Clock, Weather, Calendar, Batteries, Photos, and Notes, each in Small and Medium sizes. Apps that do not fit stay in the App Library, and removed apps show an **Add** button in the App Library.
   - **App Library**: Apps grouped by category.
 - **Dock**: Eight apps, recent apps (optional), and a Search button.
 - **Multitasking**: Drag up on the Home bar at the bottom to see all open apps in the App Switcher. Swipe a card up or click its `×` to close an app. Tap the Home bar to go Home. Tap `•••` at the top of an app for Split View or Close.
-- **Home Screen widgets**: Tap **Edit** (or press and hold the Home Screen) to make items wiggle. Tap **Add Widget** to open the gallery and add Clock, Weather, Calendar, Batteries, Photos, or Notes in Small or Medium size. Drag items to move them, tap `−` to remove an item, and tap **Done** or press Esc to finish. Widgets show sample data from the apps. Tap a widget to open its app.
+- **Home Screen widgets**: Tap **Edit** (or press and hold the Home Screen) to make items wiggle. Tap **Add Widget** to open the gallery and add Clock, Weather, Calendar, Batteries, Photos, or Notes in Small or Medium size. The gallery warns you when the new widget will push items off the page. Drag items to move them, tap `−` to remove an item (apps can be added back from the App Library), and tap **Done** or press Esc to finish. Widgets show sample data from the apps. Tap a widget to open its app.
 - **Control Center** (click the top-right of the status bar): Airplane mode, Wi-Fi, Bluetooth, cellular, brightness, volume, music, rotation lock, Do Not Disturb, screen mirroring, Low Power Mode, flashlight, timer, calculator, and camera shortcuts.
 - **Notification Center** (click the top-left of the status bar): Notifications with Clear All and per-item dismiss. Click a notification to open its app.
 - **Spotlight** (Dock Search): Finds apps, notes, settings panes, and events.

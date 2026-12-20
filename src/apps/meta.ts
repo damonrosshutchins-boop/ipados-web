@@ -96,6 +96,17 @@ export const WIDGET_NAMES: Record<WidgetKind, string> = {
   notes: 'Notes',
 };
 
+export const WIDGET_DESCRIPTIONS: Record<WidgetKind, string> = {
+  clock: 'Analog clock with the time and date.',
+  weather: 'Current conditions and the hourly forecast.',
+  calendar: 'Today’s date and your upcoming events.',
+  batteries: 'Battery levels for iPad and accessories.',
+  photos: 'A mosaic of photos from your library.',
+  notes: 'Your most recent note at a glance.',
+};
+
+export const MAX_HOME_WIDGETS = 12;
+
 /** The app that opens when you tap a widget on the Home Screen. */
 export const WIDGET_APP: Record<WidgetKind, AppId> = {
   clock: 'clock',

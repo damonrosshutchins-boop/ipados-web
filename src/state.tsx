@@ -19,7 +19,7 @@ import type {
   WidgetSize,
 } from './types';
 import { dateKey, uid } from './hooks';
-import { defaultHomeItems, WIDGET_KINDS } from './apps/meta';
+import { defaultHomeItems, MAX_HOME_WIDGETS, WIDGET_KINDS } from './apps/meta';
 
 export const STORAGE_KEY = 'ipados-web-state-v1';
 export const OS_VERSION = 1;
@@ -251,17 +251,16 @@ function clampNum(v: unknown, fallback: number, min: number, max: number): numbe
   return typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : fallback;
 }
 
-const MAX_HOME_ITEMS = 60;
-const MAX_WIDGETS = 12;
-
-/** Keep valid apps and widgets, in order. Missing or broken data falls back to the default layout. */
+/**
+ * Keep valid apps and widgets, in order. Missing or broken data falls back to the default layout.
+ * An empty list stays empty, because the user can remove every item on purpose.
+ */
 function sanitizeHomeItems(v: unknown, fallback: HomeItem[]): HomeItem[] {
   if (!Array.isArray(v)) return fallback;
   const out: HomeItem[] = [];
   const seen = new Set<string>();
   let widgets = 0;
   for (const raw of v) {
-    if (out.length >= MAX_HOME_ITEMS) break;
     if (!isRecord(raw) || typeof raw.id !== 'string') continue;
     if (raw.type === 'app' && APP_IDS.includes(raw.app as AppId)) {
       const id = `app-${raw.app as string}`;
@@ -272,7 +271,7 @@ function sanitizeHomeItems(v: unknown, fallback: HomeItem[]): HomeItem[] {
       raw.type === 'widget' &&
       WIDGET_KINDS.includes(raw.kind as WidgetKind) &&
       (raw.size === 'small' || raw.size === 'medium') &&
-      widgets < MAX_WIDGETS &&
+      widgets < MAX_HOME_WIDGETS &&
       !seen.has(raw.id)
     ) {
       widgets += 1;
@@ -280,6 +279,7 @@ function sanitizeHomeItems(v: unknown, fallback: HomeItem[]): HomeItem[] {
       out.push({ id: raw.id, type: 'widget', kind: raw.kind as WidgetKind, size: raw.size as WidgetSize });
     }
   }
+  if (v.length > 0 && out.length === 0) return fallback;
   return out;
 }
 
@@ -478,6 +478,8 @@ interface OSContextValue {
 
   /** Add a widget to the front of the Home Screen (top-left). */
   addHomeWidget: (kind: WidgetKind, size: WidgetSize) => void;
+  /** Put an app back on the Home Screen (top-left). Does nothing if it is already there. */
+  addHomeApp: (app: AppId) => void;
   removeHomeItem: (id: string) => void;
   /** Move item `id` before or after `targetId` in the Home Screen order. */
   moveHomeItem: (id: string, targetId: string, placeAfter: boolean) => void;
@@ -661,8 +663,16 @@ export function OSProvider({ children }: { children: ReactNode }) {
   const addHomeWidget = useCallback((kind: WidgetKind, size: WidgetSize) => {
     setState((s) => {
       const widgets = s.homeItems.filter((it) => it.type === 'widget').length;
-      if (widgets >= MAX_WIDGETS || s.homeItems.length >= MAX_HOME_ITEMS) return s;
+      if (widgets >= MAX_HOME_WIDGETS) return s;
       const item: HomeItem = { id: uid('w'), type: 'widget', kind, size };
+      return { ...s, homeItems: [item, ...s.homeItems] };
+    });
+  }, []);
+
+  const addHomeApp = useCallback((app: AppId) => {
+    setState((s) => {
+      if (s.homeItems.some((it) => it.type === 'app' && it.app === app)) return s;
+      const item: HomeItem = { id: `app-${app}`, type: 'app', app };
       return { ...s, homeItems: [item, ...s.homeItems] };
     });
   }, []);
@@ -757,6 +767,7 @@ export function OSProvider({ children }: { children: ReactNode }) {
       setSplitApp,
       closeApp,
       addHomeWidget,
+      addHomeApp,
       removeHomeItem,
       moveHomeItem,
       resetHomeLayout,
@@ -776,7 +787,7 @@ export function OSProvider({ children }: { children: ReactNode }) {
     [
       state, update, resetAll, ui.phase, ui.activeApp, ui.splitApp, ui.ccOpen, ui.ncOpen,
       ui.spotlightOpen, ui.switcherOpen, ui.lastLaunch, openApp, goHome, lock, unlock,
-      finishSetup, setSplitApp, closeApp, addHomeWidget, removeHomeItem, moveHomeItem,
+      finishSetup, setSplitApp, closeApp, addHomeWidget, addHomeApp, removeHomeItem, moveHomeItem,
       resetHomeLayout, toggleCC, toggleNC, openSpotlight, closeSpotlight,
       openSwitcher, closeSwitcher, closeOverlays, notify, clearNotifications, dismissNotification,
       toast, toastMsg,
