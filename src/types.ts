@@ -1,23 +1,6 @@
-export type AppId =
-  | 'settings'
-  | 'safari'
-  | 'notes'
-  | 'photos'
-  | 'camera'
-  | 'calculator'
-  | 'weather'
-  | 'clock'
-  | 'music'
-  | 'calendar'
-  | 'messages'
-  | 'mail'
-  | 'maps'
-  | 'reminders'
-  | 'files'
-  | 'stocks'
-  | 'freeform'
-  | 'appstore'
-  | 'tips';
+import type { AppId } from './apps/meta';
+
+export type { AppId };
 
 export type AppOrSystem = AppId | 'system';
 

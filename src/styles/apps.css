@@ -306,10 +306,6 @@
   overflow: hidden;
 }
 
-.app-root[data-theme='dark'] .s-group {
-  background: #1c1c1e;
-}
-
 .s-row {
   display: flex;
   align-items: center;
@@ -411,10 +407,6 @@
   line-height: 1.45;
 }
 
-.app-root[data-theme='dark'] .s-empty-card {
-  background: #1c1c1e;
-}
-
 .s-empty-card b {
   display: block;
   margin-bottom: 4px;
@@ -463,10 +455,6 @@
   border-radius: 20px;
   background: var(--surface);
   border: 1px solid var(--sep);
-}
-
-.app-root[data-theme='dark'] .s-account-card {
-  background: #1c1c1e;
 }
 
 .s-account-card-text {
@@ -559,14 +547,6 @@
   border-radius: 20px;
   background: var(--surface);
   border: 1px solid var(--sep);
-}
-
-.app-root[data-theme='dark'] .s-screentime-card,
-.app-root[data-theme='dark'] .s-update-card,
-.app-root[data-theme='dark'] .s-storage-card,
-.app-root[data-theme='dark'] .battery-hero,
-.app-root[data-theme='dark'] .s-pencil-card {
-  background: #1c1c1e;
 }
 
 .s-screentime-top {
@@ -2391,10 +2371,6 @@
   overflow: hidden;
 }
 
-.app-root[data-theme='dark'] .music-list {
-  background: #1c1c1e;
-}
-
 .music-row {
   display: flex;
   align-items: center;
@@ -2607,11 +2583,6 @@
   background: var(--surface);
   border: 1px solid var(--sep);
   overflow: hidden;
-}
-
-.app-root[data-theme='dark'] .calendar-month,
-.app-root[data-theme='dark'] .calendar-day-panel {
-  background: #1c1c1e;
 }
 
 .calendar-weekdays {
@@ -2882,10 +2853,6 @@
   border-bottom: 1px solid var(--sep);
 }
 
-.app-root[data-theme='dark'] .safari-toolbar {
-  background: #1c1c1e;
-}
-
 .safari-nav {
   width: 34px;
   height: 34px;
@@ -3047,10 +3014,6 @@
   border-radius: 18px;
   background: var(--surface);
   border: 1px solid var(--sep);
-}
-
-.app-root[data-theme='dark'] .safari-card {
-  background: #1c1c1e;
 }
 
 .safari-card h2 {

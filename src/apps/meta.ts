@@ -1,81 +1,95 @@
-import type { AppId, HomeItem, WidgetKind } from '../types';
+import type { HomeItem, WidgetKind } from '../types';
 
-export const APP_NAMES: Record<AppId, string> = {
-  settings: 'Settings',
-  safari: 'Safari',
-  notes: 'Notes',
-  photos: 'Photos',
-  camera: 'Camera',
-  calculator: 'Calculator',
-  weather: 'Weather',
-  clock: 'Clock',
-  music: 'Music',
-  calendar: 'Calendar',
-  messages: 'Messages',
-  mail: 'Mail',
-  maps: 'Maps',
-  reminders: 'Reminders',
-  files: 'Files',
-  stocks: 'Stocks',
-  freeform: 'Freeform',
-  appstore: 'App Store',
-  tips: 'Tips',
-};
+export const LIBRARY_CATEGORY_NAMES = [
+  'Communication',
+  'Information',
+  'Creativity',
+  'Productivity',
+  'Utilities',
+  'System',
+] as const;
 
-export const APP_KEYWORDS: Record<AppId, string> = {
-  settings: 'settings preferences options system',
-  safari: 'safari browser web internet',
-  notes: 'notes writing text memo',
-  photos: 'photos gallery pictures images camera roll',
-  camera: 'camera photo picture take shot capture lens selfie',
-  calculator: 'calculator math numbers',
-  weather: 'weather forecast temperature rain',
-  clock: 'clock alarm stopwatch timer world time',
-  music: 'music songs player playlist audio',
-  calendar: 'calendar events schedule dates',
-  messages: 'messages chat texting sms talk',
-  mail: 'mail email inbox send messages',
-  maps: 'maps directions places location navigation',
-  reminders: 'reminders lists tasks to do checklist',
-  files: 'files documents folders storage drive',
-  stocks: 'stocks markets shares charts finance',
-  freeform: 'freeform draw sketch canvas whiteboard',
-  appstore: 'app store apps download install',
-  tips: 'tips help guide how to learn',
-};
+export type LibraryCategory = (typeof LIBRARY_CATEGORY_NAMES)[number];
+
+interface AppDefinition {
+  id: string;
+  name: string;
+  keywords: string;
+  category: LibraryCategory;
+  /** Shows in the App Library "Suggestions" category. */
+  suggested?: boolean;
+  /** Dock position, from left to right. */
+  dock?: number;
+}
+
+/**
+ * The single app list. Array order is the default Home Screen order.
+ * A new app also needs its glyph (AppIcon.tsx), its screen (apps/index.tsx),
+ * and its `.app-icon-<id>` tile background (base.css).
+ */
+export const APPS = [
+  { id: 'safari', name: 'Safari', keywords: 'safari browser web internet', category: 'Communication', suggested: true, dock: 1 },
+  { id: 'messages', name: 'Messages', keywords: 'messages chat texting sms talk', category: 'Communication', suggested: true, dock: 2 },
+  { id: 'mail', name: 'Mail', keywords: 'mail email inbox send messages', category: 'Communication', dock: 3 },
+  { id: 'maps', name: 'Maps', keywords: 'maps directions places location navigation', category: 'Information' },
+  { id: 'notes', name: 'Notes', keywords: 'notes writing text memo', category: 'Productivity', suggested: true, dock: 4 },
+  { id: 'reminders', name: 'Reminders', keywords: 'reminders lists tasks to do checklist', category: 'Productivity' },
+  { id: 'files', name: 'Files', keywords: 'files documents folders storage drive', category: 'Productivity' },
+  { id: 'stocks', name: 'Stocks', keywords: 'stocks markets shares charts finance', category: 'Information' },
+  { id: 'freeform', name: 'Freeform', keywords: 'freeform draw sketch canvas whiteboard', category: 'Creativity' },
+  { id: 'appstore', name: 'App Store', keywords: 'app store apps download install', category: 'Utilities' },
+  { id: 'tips', name: 'Tips', keywords: 'tips help guide how to learn', category: 'Utilities' },
+  { id: 'photos', name: 'Photos', keywords: 'photos gallery pictures images camera roll', category: 'Creativity', dock: 5 },
+  { id: 'camera', name: 'Camera', keywords: 'camera photo picture take shot capture lens selfie', category: 'Creativity' },
+  { id: 'calendar', name: 'Calendar', keywords: 'calendar events schedule dates', category: 'Information' },
+  { id: 'calculator', name: 'Calculator', keywords: 'calculator math numbers', category: 'Utilities', dock: 7 },
+  { id: 'clock', name: 'Clock', keywords: 'clock alarm stopwatch timer world time', category: 'Utilities' },
+  { id: 'weather', name: 'Weather', keywords: 'weather forecast temperature rain', category: 'Information' },
+  { id: 'music', name: 'Music', keywords: 'music songs player playlist audio', category: 'Creativity', suggested: true, dock: 6 },
+  { id: 'settings', name: 'Settings', keywords: 'settings preferences options system', category: 'System', dock: 8 },
+] as const satisfies readonly AppDefinition[];
+
+export type AppId = (typeof APPS)[number]['id'];
 
 export interface AppMeta {
   id: AppId;
   name: string;
   keywords: string;
+  category: LibraryCategory;
+  suggested: boolean;
+  dock: number | null;
 }
 
-export const APP_LIST: AppMeta[] = (Object.keys(APP_NAMES) as AppId[]).map((id) => ({
-  id,
-  name: APP_NAMES[id],
-  keywords: APP_KEYWORDS[id],
+export const APP_LIST: AppMeta[] = APPS.map((app) => ({
+  id: app.id,
+  name: app.name,
+  keywords: app.keywords,
+  category: app.category,
+  suggested: 'suggested' in app ? app.suggested : false,
+  dock: 'dock' in app ? app.dock : null,
 }));
 
-export const HOME_APPS: AppId[] = [
-  'safari',
-  'messages',
-  'mail',
-  'maps',
-  'notes',
-  'reminders',
-  'files',
-  'stocks',
-  'freeform',
-  'appstore',
-  'tips',
-  'photos',
-  'camera',
-  'calendar',
-  'calculator',
-  'clock',
-  'weather',
-  'music',
-  'settings',
+export const APP_IDS: AppId[] = APP_LIST.map((app) => app.id);
+
+export const APP_NAMES = Object.fromEntries(
+  APP_LIST.map((app) => [app.id, app.name]),
+) as Record<AppId, string>;
+
+export const DOCK_APPS: AppId[] = APP_LIST.flatMap((app) =>
+  app.dock === null ? [] : [{ id: app.id, dock: app.dock }],
+)
+  .sort((a, b) => a.dock - b.dock)
+  .map((app) => app.id);
+
+export const LIBRARY_CATEGORIES: Array<{ name: string; apps: AppId[] }> = [
+  {
+    name: 'Suggestions',
+    apps: APP_LIST.filter((app) => app.suggested).map((app) => app.id),
+  },
+  ...LIBRARY_CATEGORY_NAMES.map((name) => ({
+    name,
+    apps: APP_LIST.filter((app) => app.category === name).map((app) => app.id),
+  })),
 ];
 
 export const WIDGET_KINDS: WidgetKind[] = [
@@ -119,19 +133,8 @@ export const WIDGET_APP: Record<WidgetKind, AppId> = {
 
 /** The default Home Screen: every app, in the original order. */
 export function defaultHomeItems(): HomeItem[] {
-  return HOME_APPS.map((id) => ({ id: `app-${id}`, type: 'app' as const, app: id }));
+  return APP_LIST.map((app) => ({ id: `app-${app.id}`, type: 'app' as const, app: app.id }));
 }
-
-export const DOCK_APPS: AppId[] = [
-  'safari',
-  'messages',
-  'mail',
-  'notes',
-  'photos',
-  'music',
-  'calculator',
-  'settings',
-];
 
 export type SettingsPane =
   | 'account'

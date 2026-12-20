@@ -7,7 +7,7 @@ import {
 } from 'react';
 import { useOS } from '../state';
 import { dateKey, formatDateLong, formatHHMM, parseDateKey, useMediaQuery, useNow } from '../hooks';
-import { APP_LIST, APP_NAMES, WIDGET_APP, WIDGET_NAMES } from '../apps/meta';
+import { APP_LIST, APP_NAMES, LIBRARY_CATEGORIES, WIDGET_APP, WIDGET_NAMES } from '../apps/meta';
 import type { AppId, HomeItem } from '../types';
 import { homeGridDims, packHomeItems } from '../homeLayout';
 import { AppIcon } from './AppIcon';
@@ -19,16 +19,6 @@ import { WEATHER_CITIES } from '../apps/weatherData';
 import { GridIcon, MinusIcon, PencilIcon, PlusIcon, SearchIcon } from '../icons';
 
 const PAGE_LABELS = ['Today View', 'Home Screen', 'App Library'];
-
-export const LIBRARY_CATEGORIES: Array<{ name: string; apps: AppId[] }> = [
-  { name: 'Suggestions', apps: ['safari', 'messages', 'notes', 'music'] },
-  { name: 'Communication', apps: ['messages', 'mail'] },
-  { name: 'Information', apps: ['weather', 'calendar', 'stocks', 'maps'] },
-  { name: 'Creativity', apps: ['photos', 'camera', 'freeform', 'music'] },
-  { name: 'Productivity', apps: ['notes', 'reminders', 'files'] },
-  { name: 'Utilities', apps: ['calculator', 'clock', 'appstore', 'tips'] },
-  { name: 'System', apps: ['settings'] },
-];
 
 /* ---------- Today View widgets ---------- */
 

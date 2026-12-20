@@ -19,7 +19,7 @@ import type {
   WidgetSize,
 } from './types';
 import { dateKey, uid } from './hooks';
-import { defaultHomeItems, MAX_HOME_WIDGETS, WIDGET_KINDS } from './apps/meta';
+import { APP_IDS, defaultHomeItems, MAX_HOME_WIDGETS, WIDGET_KINDS } from './apps/meta';
 
 export const STORAGE_KEY = 'ipados-web-state-v1';
 export const OS_VERSION = 1;
@@ -37,6 +37,12 @@ const todayStamp = () => {
   d.setHours(9, 41, 0, 0);
   return d.getTime();
 };
+
+function defaultAppNotifications(): Record<string, boolean> {
+  const map: Record<string, boolean> = { system: true };
+  for (const id of APP_IDS) map[id] = true;
+  return map;
+}
 
 export function createDefaultState(): OSState {
   return {
@@ -69,25 +75,7 @@ export function createDefaultState(): OSState {
     showRecentInDock: true,
     chatName: '',
     chatId: uid('guest'),
-    appNotifications: {
-      notes: true,
-      calendar: true,
-      photos: true,
-      camera: true,
-      music: true,
-      weather: true,
-      settings: true,
-      system: true,
-      messages: true,
-      mail: true,
-      maps: true,
-      reminders: true,
-      files: true,
-      stocks: true,
-      freeform: true,
-      appstore: true,
-      tips: true,
-    },
+    appNotifications: defaultAppNotifications(),
     notes: [
       {
         id: 'note-welcome',
@@ -218,28 +206,6 @@ export function createDefaultState(): OSState {
     homeItems: defaultHomeItems(),
   };
 }
-
-const APP_IDS: AppId[] = [
-  'settings',
-  'safari',
-  'notes',
-  'photos',
-  'camera',
-  'calculator',
-  'weather',
-  'clock',
-  'music',
-  'calendar',
-  'messages',
-  'mail',
-  'maps',
-  'reminders',
-  'files',
-  'stocks',
-  'freeform',
-  'appstore',
-  'tips',
-];
 
 const WALLPAPER_IDS = ['sequoia', 'ocean', 'aurora', 'bloom', 'midnight', 'sahara', 'lagoon', 'graphite'];
 

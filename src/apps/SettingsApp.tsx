@@ -8,12 +8,12 @@ import { useOS } from '../state';
 import {
   APP_LIST,
   APP_NAMES,
+  LIBRARY_CATEGORIES,
   SETTINGS_INDEX,
   type SettingsPane,
 } from './meta';
 import { WALLPAPERS, wallpaperCss, wallpaperName } from '../wallpapers';
 import { SignInForm } from '../components/SignInForm';
-import { LIBRARY_CATEGORIES } from '../components/HomeScreen';
 import { PasscodePad } from '../components/PasscodePad';
 import { Modal, Segmented, Slider, Toggle } from '../components/ui';
 import {

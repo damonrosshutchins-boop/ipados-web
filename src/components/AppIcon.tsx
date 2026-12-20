@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, type ComponentType } from 'react';
 import type { AppId } from '../types';
 import { useNow } from '../hooks';
 
@@ -459,54 +459,34 @@ function CameraGlyph() {
   );
 }
 
-function glyphFor(id: AppId) {
-  switch (id) {
-    case 'settings':
-      return <SettingsGlyph />;
-    case 'safari':
-      return <SafariGlyph />;
-    case 'notes':
-      return <NotesGlyph />;
-    case 'photos':
-      return <PhotosGlyph />;
-    case 'camera':
-      return <CameraGlyph />;
-    case 'calculator':
-      return <CalculatorGlyph />;
-    case 'weather':
-      return <WeatherGlyph />;
-    case 'clock':
-      return <ClockGlyph />;
-    case 'music':
-      return <MusicGlyph />;
-    case 'calendar':
-      return <CalendarGlyph />;
-    case 'messages':
-      return <MessagesGlyph />;
-    case 'mail':
-      return <MailGlyph />;
-    case 'maps':
-      return <MapsGlyph />;
-    case 'reminders':
-      return <RemindersGlyph />;
-    case 'files':
-      return <FilesGlyph />;
-    case 'stocks':
-      return <StocksGlyph />;
-    case 'freeform':
-      return <FreeformGlyph />;
-    case 'appstore':
-      return <AppStoreGlyph />;
-    case 'tips':
-      return <TipsGlyph />;
-  }
-}
+const APP_GLYPHS: Record<AppId, ComponentType> = {
+  settings: SettingsGlyph,
+  safari: SafariGlyph,
+  notes: NotesGlyph,
+  photos: PhotosGlyph,
+  camera: CameraGlyph,
+  calculator: CalculatorGlyph,
+  weather: WeatherGlyph,
+  clock: ClockGlyph,
+  music: MusicGlyph,
+  calendar: CalendarGlyph,
+  messages: MessagesGlyph,
+  mail: MailGlyph,
+  maps: MapsGlyph,
+  reminders: RemindersGlyph,
+  files: FilesGlyph,
+  stocks: StocksGlyph,
+  freeform: FreeformGlyph,
+  appstore: AppStoreGlyph,
+  tips: TipsGlyph,
+};
 
 export function AppIcon({ id, size = 64, className = '' }: { id: AppId; size?: number; className?: string }) {
+  const Glyph = APP_GLYPHS[id];
   return (
     <div className={`app-icon app-icon-${id} ${className}`} style={{ width: size, height: size }}>
       <span className="app-icon-glint" aria-hidden="true" />
-      {glyphFor(id)}
+      <Glyph />
     </div>
   );
 }
