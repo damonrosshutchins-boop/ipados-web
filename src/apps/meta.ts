@@ -15,7 +15,8 @@ interface AppDefinition {
   id: string;
   name: string;
   keywords: string;
-  category: LibraryCategory;
+  /** App Library group. Leave out for apps that only show in Suggestions. */
+  category?: LibraryCategory;
   /** Shows in the App Library "Suggestions" category. */
   suggested?: boolean;
   /** Dock position, from left to right. */
@@ -28,7 +29,7 @@ interface AppDefinition {
  * and its `.app-icon-<id>` tile background (base.css).
  */
 export const APPS = [
-  { id: 'safari', name: 'Safari', keywords: 'safari browser web internet', category: 'Communication', suggested: true, dock: 1 },
+  { id: 'safari', name: 'Safari', keywords: 'safari browser web internet', suggested: true, dock: 1 },
   { id: 'messages', name: 'Messages', keywords: 'messages chat texting sms talk', category: 'Communication', suggested: true, dock: 2 },
   { id: 'mail', name: 'Mail', keywords: 'mail email inbox send messages', category: 'Communication', dock: 3 },
   { id: 'maps', name: 'Maps', keywords: 'maps directions places location navigation', category: 'Information' },
@@ -55,7 +56,7 @@ export interface AppMeta {
   id: AppId;
   name: string;
   keywords: string;
-  category: LibraryCategory;
+  category: LibraryCategory | null;
   suggested: boolean;
   dock: number | null;
 }
@@ -64,7 +65,7 @@ export const APP_LIST: AppMeta[] = APPS.map((app) => ({
   id: app.id,
   name: app.name,
   keywords: app.keywords,
-  category: app.category,
+  category: 'category' in app ? app.category : null,
   suggested: 'suggested' in app ? app.suggested : false,
   dock: 'dock' in app ? app.dock : null,
 }));
