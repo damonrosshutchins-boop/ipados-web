@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
+} from 'react';
 import { useOS } from '../state';
 import { APP_LIST, APP_NAMES } from '../apps/meta';
 import { APP_COMPONENTS } from '../apps';
@@ -34,6 +40,8 @@ export function AppShell() {
   const [picker, setPicker] = useState<WindowPicker | null>(null);
   const layerRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLElement>(null);
+  const pillRef = useRef<HTMLButtonElement>(null);
+  const restoreFocusRef = useRef(false);
   const [cardOffset, setCardOffset] = useState({ x: 0, y: 0 });
   const [dragging, setDragging] = useState(false);
   const dragRef = useRef<{
@@ -48,16 +56,27 @@ export function AppShell() {
     maxY: number;
   } | null>(null);
 
+  /* Close open menus when the app, Split View, Slide Over, or lock state changes. */
   useEffect(() => {
     setMenuOpen(false);
     setPicker(null);
-  }, [activeApp, splitApp, slideOverApp]);
+  }, [phase, activeApp, splitApp, slideOverApp]);
 
-  /* Keep each Slide Over app at its default spot when it opens or changes. */
+  /* Keep each Slide Over app at its default spot and move focus into the card. */
   useEffect(() => {
     setCardOffset({ x: 0, y: 0 });
     dragRef.current = null;
     setDragging(false);
+    if (slideOverApp && document.activeElement === document.body) {
+      cardRef.current?.focus({ preventScroll: true });
+    }
+  }, [slideOverApp]);
+
+  /* Send focus back to the ••• button when the card closes from its own controls. */
+  useEffect(() => {
+    if (slideOverApp || !restoreFocusRef.current) return;
+    restoreFocusRef.current = false;
+    pillRef.current?.focus();
   }, [slideOverApp]);
 
   useEffect(() => {
@@ -86,24 +105,35 @@ export function AppShell() {
 
   if (phase !== 'desktop' || !activeApp) return null;
 
+  /* Card position limits inside the app layer, independent of the open animation. */
+  const getSlideBounds = () => {
+    const card = cardRef.current;
+    const layer = layerRef.current;
+    if (!card || !layer) return null;
+    const minX = 8 - card.offsetLeft;
+    const maxX = layer.clientWidth - 8 - card.offsetWidth - card.offsetLeft;
+    const minY = 48 - card.offsetTop;
+    const maxY = layer.clientHeight - 28 - card.offsetHeight - card.offsetTop;
+    return {
+      minX: Math.min(minX, maxX),
+      maxX: Math.max(minX, maxX),
+      minY: Math.min(minY, maxY),
+      maxY: Math.max(minY, maxY),
+    };
+  };
+
   const onSlideBarPointerDown = (e: ReactPointerEvent<HTMLElement>) => {
     if (e.button !== 0) return;
     if ((e.target as HTMLElement).closest('button')) return;
-    const card = cardRef.current;
-    const layer = layerRef.current;
-    if (!card || !layer) return;
-    const cardRect = card.getBoundingClientRect();
-    const layerRect = layer.getBoundingClientRect();
+    const bounds = getSlideBounds();
+    if (!bounds) return;
     dragRef.current = {
       pointerId: e.pointerId,
       startX: e.clientX,
       startY: e.clientY,
       baseX: cardOffset.x,
       baseY: cardOffset.y,
-      minX: cardOffset.x + (layerRect.left + 8 - cardRect.left),
-      maxX: cardOffset.x + (layerRect.right - 8 - cardRect.right),
-      minY: cardOffset.y + (layerRect.top + 48 - cardRect.top),
-      maxY: cardOffset.y + (layerRect.bottom - 28 - cardRect.bottom),
+      ...bounds,
     };
     setDragging(true);
     try {
@@ -116,13 +146,9 @@ export function AppShell() {
   const onSlideBarPointerMove = (e: ReactPointerEvent<HTMLElement>) => {
     const d = dragRef.current;
     if (!d || d.pointerId !== e.pointerId) return;
-    const loX = Math.min(d.minX, d.maxX);
-    const hiX = Math.max(d.minX, d.maxX);
-    const loY = Math.min(d.minY, d.maxY);
-    const hiY = Math.max(d.minY, d.maxY);
     setCardOffset({
-      x: Math.min(hiX, Math.max(loX, d.baseX + e.clientX - d.startX)),
-      y: Math.min(hiY, Math.max(loY, d.baseY + e.clientY - d.startY)),
+      x: Math.min(d.maxX, Math.max(d.minX, d.baseX + e.clientX - d.startX)),
+      y: Math.min(d.maxY, Math.max(d.minY, d.baseY + e.clientY - d.startY)),
     });
   };
 
@@ -131,6 +157,21 @@ export function AppShell() {
     if (!d || d.pointerId !== e.pointerId) return;
     dragRef.current = null;
     setDragging(false);
+  };
+
+  const onSlideBarKeyDown = (e: ReactKeyboardEvent<HTMLElement>) => {
+    if ((e.target as HTMLElement).closest('button')) return;
+    const step = e.shiftKey ? 64 : 24;
+    const dx = e.key === 'ArrowLeft' ? -step : e.key === 'ArrowRight' ? step : 0;
+    const dy = e.key === 'ArrowUp' ? -step : e.key === 'ArrowDown' ? step : 0;
+    if (dx === 0 && dy === 0) return;
+    e.preventDefault();
+    const bounds = getSlideBounds();
+    if (!bounds) return;
+    setCardOffset((o) => ({
+      x: Math.min(bounds.maxX, Math.max(bounds.minX, o.x + dx)),
+      y: Math.min(bounds.maxY, Math.max(bounds.minY, o.y + dy)),
+    }));
   };
 
   const pickerApps = APP_LIST.filter(
@@ -159,14 +200,19 @@ export function AppShell() {
           className={`slide-over${dragging ? ' is-dragging' : ''}`}
           style={{ transform: `translate(${cardOffset.x}px, ${cardOffset.y}px)` }}
           aria-label={`Slide Over: ${APP_NAMES[slideOverApp]}`}
+          tabIndex={-1}
         >
           <header
             className="slide-over-bar"
+            tabIndex={0}
+            aria-label="Move Slide Over window"
+            title="Drag or use the arrow keys to move"
             onPointerDown={onSlideBarPointerDown}
             onPointerMove={onSlideBarPointerMove}
             onPointerUp={endSlideDrag}
             onPointerCancel={endSlideDrag}
             onLostPointerCapture={endSlideDrag}
+            onKeyDown={onSlideBarKeyDown}
           >
             <div className="slide-over-title">
               <AppIcon id={slideOverApp} size={22} />
@@ -185,7 +231,10 @@ export function AppShell() {
               <button
                 type="button"
                 className="slide-over-btn"
-                onClick={() => closeApp(slideOverApp)}
+                onClick={() => {
+                  restoreFocusRef.current = true;
+                  closeApp(slideOverApp);
+                }}
                 aria-label={`Close ${APP_NAMES[slideOverApp]}`}
                 title="Close"
               >
@@ -201,6 +250,7 @@ export function AppShell() {
 
       <div className="window-controls">
         <button
+          ref={pillRef}
           type="button"
           className="window-pill"
           onClick={() => setMenuOpen((o) => !o)}
@@ -253,6 +303,7 @@ export function AppShell() {
                   type="button"
                   role="menuitem"
                   onClick={() => {
+                    restoreFocusRef.current = true;
                     closeApp(slideOverApp);
                     setMenuOpen(false);
                   }}

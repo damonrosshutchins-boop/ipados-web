@@ -1009,9 +1009,10 @@ function MultitaskingPane() {
         </Row>
       </Group>
       <p className="s-note">
-        Drag up on the bottom bar at any time to see all open apps in the App Switcher. Swipe a card
-        up or click its × to close that app. Tap the bottom bar to go Home. In an app, tap ••• at the
-        top center of the screen for Split View, Slide Over, or Close.
+        The switches on this screen are visual only. Drag up on the bottom bar at any time to see all
+        open apps in the App Switcher. Swipe a card up or click its × to close that app. Tap the bottom
+        bar to go Home. In an app, tap ••• at the top center of the screen for Split View, Slide Over,
+        or Close.
       </p>
     </>
   );

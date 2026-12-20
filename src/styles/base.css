@@ -2974,8 +2974,21 @@ p {
   animation: slideOverIn 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
+.slide-over:focus {
+  outline: none;
+}
+
 .slide-over.is-dragging .slide-over-bar {
   cursor: grabbing;
+}
+
+.slide-over-bar:focus {
+  outline: none;
+}
+
+.slide-over-bar:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
 }
 
 .slide-over-bar {
@@ -3007,10 +3020,6 @@ p {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.slide-over-title .app-icon {
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
 }
 
 .slide-over-actions {
