@@ -12,7 +12,7 @@ interface Tip {
 }
 
 export function TipsApp() {
-  const { openApp, setSplitApp, toggleCC, openSpotlight } = useOS();
+  const { openApp, setSplitApp, setSlideOverApp, toggleCC, openSpotlight } = useOS();
 
   const tips: Tip[] = [
     {
@@ -32,6 +32,17 @@ export function TipsApp() {
       run: () => {
         openApp('safari');
         setSplitApp('notes');
+      },
+    },
+    {
+      id: 'slide-over',
+      icon: 'safari',
+      title: 'Try Slide Over',
+      text: 'Keep one app in a small floating card over another app. This tip opens Safari with Notes in Slide Over. Drag the top bar to move the card. Use ••• to change or close it.',
+      action: 'Try Slide Over',
+      run: () => {
+        openApp('safari');
+        setSlideOverApp('notes');
       },
     },
     {

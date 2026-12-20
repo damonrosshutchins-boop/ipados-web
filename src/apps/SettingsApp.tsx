@@ -980,7 +980,7 @@ function HomePane() {
       <p className="s-note">
         Tap Edit (or press and hold) on the Home Screen to add widgets and move items. Swipe or use the page
         dots to move between Today View, the Home Screen, and the App Library. Tap ••• at the top of an app
-        for window controls.
+        for Split View, Slide Over, or window controls.
       </p>
     </>
   );
@@ -999,7 +999,7 @@ function MultitaskingPane() {
         <Row title="Split View" subtitle="Place two apps side by side from the ••• menu.">
           <Toggle checked={multiple} onChange={setMultiple} ariaLabel="Split View" />
         </Row>
-        <Row title="Slide Over" subtitle="Not included in this demo.">
+        <Row title="Slide Over" subtitle="Keep one app in a floating card over another app.">
           <Toggle checked={slideOver} onChange={setSlideOver} ariaLabel="Slide Over" />
         </Row>
       </Group>
@@ -1011,7 +1011,7 @@ function MultitaskingPane() {
       <p className="s-note">
         Drag up on the bottom bar at any time to see all open apps in the App Switcher. Swipe a card
         up or click its × to close that app. Tap the bottom bar to go Home. In an app, tap ••• at the
-        top center of the screen for Split View or Close.
+        top center of the screen for Split View, Slide Over, or Close.
       </p>
     </>
   );

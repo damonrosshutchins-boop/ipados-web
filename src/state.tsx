@@ -90,7 +90,7 @@ export function createDefaultState(): OSState {
           '• Open Settings to change the wallpaper, theme, passcode, and more.\n' +
           '• Drag up from the bottom bar to see all open apps. Swipe a card up or click × to close an app.\n' +
           '• Tap Edit (or press and hold) on the Home Screen to add widgets. Drag items to move them.\n' +
-          '• Press the ••• button at the top of an app for Split View and the App Switcher.\n\n' +
+          '• Press the ••• button at the top of an app for Split View, Slide Over, and the App Switcher.\n\n' +
           'Your notes, settings, and photos stay in this browser.',
         updatedAt: todayStamp(),
         pinned: true,
@@ -413,6 +413,7 @@ interface UIState {
   phase: Phase;
   activeApp: AppId | null;
   splitApp: AppId | null;
+  slideOverApp: AppId | null;
   ccOpen: boolean;
   ncOpen: boolean;
   spotlightOpen: boolean;
@@ -428,6 +429,7 @@ interface OSContextValue {
   phase: Phase;
   activeApp: AppId | null;
   splitApp: AppId | null;
+  slideOverApp: AppId | null;
   ccOpen: boolean;
   ncOpen: boolean;
   spotlightOpen: boolean;
@@ -440,6 +442,7 @@ interface OSContextValue {
   unlock: () => void;
   finishSetup: () => void;
   setSplitApp: (id: AppId | null) => void;
+  setSlideOverApp: (id: AppId | null) => void;
   closeApp: (id: AppId) => void;
 
   /** Add a widget to the front of the Home Screen (top-left). */
@@ -475,6 +478,7 @@ export function OSProvider({ children }: { children: ReactNode }) {
     phase: state.setupComplete ? 'lock' : 'setup',
     activeApp: null,
     splitApp: null,
+    slideOverApp: null,
     ccOpen: false,
     ncOpen: false,
     spotlightOpen: false,
@@ -533,6 +537,7 @@ export function OSProvider({ children }: { children: ReactNode }) {
       phase: u.phase === 'setup' ? 'setup' : 'desktop',
       activeApp: id,
       splitApp: null,
+      slideOverApp: u.slideOverApp === id ? null : u.slideOverApp,
       ccOpen: false,
       ncOpen: false,
       spotlightOpen: false,
@@ -546,6 +551,7 @@ export function OSProvider({ children }: { children: ReactNode }) {
       ...u,
       activeApp: null,
       splitApp: null,
+      slideOverApp: null,
       ccOpen: false,
       ncOpen: false,
       spotlightOpen: false,
@@ -558,6 +564,7 @@ export function OSProvider({ children }: { children: ReactNode }) {
       ...u,
       phase: 'lock',
       splitApp: null,
+      slideOverApp: null,
       ccOpen: false,
       ncOpen: false,
       spotlightOpen: false,
@@ -584,7 +591,14 @@ export function OSProvider({ children }: { children: ReactNode }) {
         ...s.notifications,
       ],
     }));
-    setUi((u) => ({ ...u, phase: 'desktop', activeApp: null, splitApp: null, lastLaunch: null }));
+    setUi((u) => ({
+      ...u,
+      phase: 'desktop',
+      activeApp: null,
+      splitApp: null,
+      slideOverApp: null,
+      lastLaunch: null,
+    }));
   }, []);
 
   const resetAll = useCallback(() => {
@@ -598,6 +612,7 @@ export function OSProvider({ children }: { children: ReactNode }) {
       phase: 'setup',
       activeApp: null,
       splitApp: null,
+      slideOverApp: null,
       ccOpen: false,
       ncOpen: false,
       spotlightOpen: false,
@@ -614,15 +629,45 @@ export function OSProvider({ children }: { children: ReactNode }) {
         recentApps: [id, ...s.recentApps.filter((a) => a !== id)].slice(0, APP_IDS.length),
       }));
     }
-    setUi((u) => ({ ...u, splitApp: id }));
+    setUi((u) => ({
+      ...u,
+      splitApp: id,
+      slideOverApp: id !== null && u.slideOverApp === id ? null : u.slideOverApp,
+    }));
+  }, []);
+
+  const setSlideOverApp = useCallback((id: AppId | null) => {
+    if (id) {
+      // The Slide Over app is an open app too, so give it a card in the App Switcher.
+      setState((s) => ({
+        ...s,
+        recentApps: [id, ...s.recentApps.filter((a) => a !== id)].slice(0, APP_IDS.length),
+      }));
+    }
+    setUi((u) => {
+      if (id === null) return { ...u, slideOverApp: null };
+      // An app cannot be in Slide Over and on the main screen at the same time.
+      if (id === u.activeApp || id === u.splitApp) return u;
+      return { ...u, slideOverApp: id };
+    });
   }, []);
 
   const closeApp = useCallback((id: AppId) => {
     setState((s) => ({ ...s, recentApps: s.recentApps.filter((a) => a !== id) }));
     setUi((u) => {
-      if (u.activeApp === id) return { ...u, activeApp: u.splitApp ?? null, splitApp: null };
-      if (u.splitApp === id) return { ...u, splitApp: null };
-      return u;
+      const slideOverApp = u.slideOverApp === id ? null : u.slideOverApp;
+      if (u.activeApp === id) {
+        const nextActive = u.splitApp ?? null;
+        return {
+          ...u,
+          activeApp: nextActive,
+          splitApp: null,
+          slideOverApp: nextActive && slideOverApp !== nextActive ? slideOverApp : null,
+        };
+      }
+      if (u.splitApp === id) return { ...u, splitApp: null, slideOverApp };
+      if (slideOverApp === u.slideOverApp) return u;
+      return { ...u, slideOverApp };
     });
   }, []);
 
@@ -720,6 +765,7 @@ export function OSProvider({ children }: { children: ReactNode }) {
       phase: ui.phase,
       activeApp: ui.activeApp,
       splitApp: ui.splitApp,
+      slideOverApp: ui.slideOverApp,
       ccOpen: ui.ccOpen,
       ncOpen: ui.ncOpen,
       spotlightOpen: ui.spotlightOpen,
@@ -731,6 +777,7 @@ export function OSProvider({ children }: { children: ReactNode }) {
       unlock,
       finishSetup,
       setSplitApp,
+      setSlideOverApp,
       closeApp,
       addHomeWidget,
       addHomeApp,
@@ -751,9 +798,10 @@ export function OSProvider({ children }: { children: ReactNode }) {
       toastMsg,
     }),
     [
-      state, update, resetAll, ui.phase, ui.activeApp, ui.splitApp, ui.ccOpen, ui.ncOpen,
-      ui.spotlightOpen, ui.switcherOpen, ui.lastLaunch, openApp, goHome, lock, unlock,
-      finishSetup, setSplitApp, closeApp, addHomeWidget, addHomeApp, removeHomeItem, moveHomeItem,
+      state, update, resetAll, ui.phase, ui.activeApp, ui.splitApp, ui.slideOverApp, ui.ccOpen,
+      ui.ncOpen, ui.spotlightOpen, ui.switcherOpen, ui.lastLaunch, openApp, goHome, lock, unlock,
+      finishSetup, setSplitApp, setSlideOverApp, closeApp, addHomeWidget, addHomeApp,
+      removeHomeItem, moveHomeItem,
       resetHomeLayout, toggleCC, toggleNC, openSpotlight, closeSpotlight,
       openSwitcher, closeSwitcher, closeOverlays, notify, clearNotifications, dismissNotification,
       toast, toastMsg,

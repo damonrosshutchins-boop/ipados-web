@@ -2943,6 +2943,131 @@ p {
   text-align: center;
 }
 
+/* ---------- Slide Over ---------- */
+
+@keyframes slideOverIn {
+  from {
+    opacity: 0;
+    translate: 26px 0;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+.slide-over {
+  position: absolute;
+  top: 56px;
+  right: 16px;
+  z-index: 40;
+  width: min(360px, calc(100% - 24px));
+  height: min(560px, calc(100% - 104px));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 26px;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 26px 60px rgba(0, 0, 0, 0.45), 0 2px 10px rgba(0, 0, 0, 0.28);
+  animation: slideOverIn 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.slide-over.is-dragging .slide-over-bar {
+  cursor: grabbing;
+}
+
+.slide-over-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 40px;
+  padding: 0 8px 0 12px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--sep);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.slide-over-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.slide-over-title span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.slide-over-title .app-icon {
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+.slide-over-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+}
+
+.slide-over-btn {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.slide-over-btn:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.slide-over-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.slide-over-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  container-type: inline-size;
+  container-name: slide-over;
+}
+
+.slide-over-body .app-window {
+  height: 100%;
+  padding-top: 0;
+  animation: none;
+}
+
+@media (max-width: 760px) {
+  .slide-over {
+    top: 52px;
+    right: 12px;
+    width: min(340px, calc(100% - 24px));
+    height: min(520px, calc(100% - 92px));
+  }
+}
+
 .home-gesture {
   position: absolute;
   bottom: 0;

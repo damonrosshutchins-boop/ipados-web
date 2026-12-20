@@ -15,7 +15,8 @@ interface CardDrag {
 }
 
 export function AppSwitcher() {
-  const { switcherOpen, closeSwitcher, state, activeApp, splitApp, openApp, closeApp, goHome } = useOS();
+  const { switcherOpen, closeSwitcher, state, activeApp, splitApp, slideOverApp, openApp, closeApp, goHome } =
+    useOS();
   const layerRef = useRef<HTMLDivElement>(null);
   const [drag, setDrag] = useState<CardDrag | null>(null);
   const dragRef = useRef<CardDrag | null>(null);
@@ -50,11 +51,12 @@ export function AppSwitcher() {
 
   if (!switcherOpen) return null;
 
-  /* Open apps: the app on screen, the Split View app, and every app in the recent list. */
+  /* Open apps: the app on screen, Split View, Slide Over, and every app in the recent list. */
   const recents = [
     ...new Set<AppId>([
       ...(activeApp ? [activeApp] : []),
       ...(splitApp ? [splitApp] : []),
+      ...(slideOverApp ? [slideOverApp] : []),
       ...state.recentApps,
     ]),
   ];
@@ -165,7 +167,11 @@ export function AppSwitcher() {
                     <div className={`switcher-preview preview-${id}`}>
                       <AppIcon id={id} size={72} />
                       <span className="switcher-preview-name">{APP_NAMES[id]}</span>
-                      <span className="switcher-preview-hint">Click to open · Swipe up to close</span>
+                      <span className="switcher-preview-hint">
+                        {id === slideOverApp
+                          ? 'In Slide Over · Click to open full screen'
+                          : 'Click to open · Swipe up to close'}
+                      </span>
                     </div>
                     <div className="switcher-meta">
                       <AppIcon id={id} size={22} />

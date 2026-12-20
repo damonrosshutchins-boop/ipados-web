@@ -102,6 +102,15 @@ export const XIcon = (p: IconProps) => (
   </Svg>
 );
 
+export const ExpandIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M14 4h6v6" />
+    <path d="M20 4l-6.5 6.5" />
+    <path d="M10 20H4v-6" />
+    <path d="M4 20l6.5-6.5" />
+  </Svg>
+);
+
 export const PlusIcon = (p: IconProps) => (
   <Svg {...p}>
     <line x1="12" y1="5" x2="12" y2="19" />

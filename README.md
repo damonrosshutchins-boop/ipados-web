@@ -37,7 +37,7 @@ npm run typecheck   # Type check only
   - **Home Screen**: App grid with widgets you can add, move, and remove in edit mode. Widgets: Clock, Weather, Calendar, Batteries, Photos, and Notes, each in Small and Medium sizes. Apps that do not fit stay in the App Library, and removed apps show an **Add** button in the App Library.
   - **App Library**: Apps grouped by category.
 - **Dock**: Eight apps, recent apps (optional), and a Search button.
-- **Multitasking**: Drag up on the Home bar at the bottom to see all open apps in the App Switcher. Swipe a card up or click its `×` to close an app. Tap the Home bar to go Home. Tap `•••` at the top of an app for Split View or Close.
+- **Multitasking**: Drag up on the Home bar at the bottom to see all open apps in the App Switcher. Swipe a card up or click its `×` to close an app. Tap the Home bar to go Home. Tap `•••` at the top of an app for Split View, Slide Over, or Close. Slide Over keeps one app in a small floating card over another app. Drag the card's top bar to move it, or use its buttons to open it full screen or close it.
 - **Home Screen widgets**: Tap **Edit** (or press and hold the Home Screen) to make items wiggle. Tap **Add Widget** to open the gallery and add Clock, Weather, Calendar, Batteries, Photos, or Notes in Small or Medium size. The gallery warns you when the new widget will push items off the page. Drag items to move them, tap `−` to remove an item (apps can be added back from the App Library), and tap **Done** or press Esc to finish. Widgets show sample data from the apps. Tap a widget to open its app.
 - **Control Center** (click the top-right of the status bar): Airplane mode, Wi-Fi, Bluetooth, cellular, brightness, volume, music, rotation lock, Do Not Disturb, screen mirroring, Low Power Mode, flashlight, timer, calculator, and camera shortcuts.
 - **Notification Center** (click the top-left of the status bar): Notifications with Clear All and per-item dismiss. Click a notification to open its app.
@@ -48,7 +48,7 @@ npm run typecheck   # Type check only
 
 | App | What it does |
 | --- | --- |
-| Settings | 18 panes plus Apple Account: Wi-Fi, Bluetooth, Cellular, Notifications, Sounds, Focus, Screen Time, General (About, Software Update, Storage, Date & Time, Language & Region, Transfer or Reset), Display & Brightness, Home Screen & App Library, Multitasking & Gestures, Accessibility, Wallpaper, Battery, Privacy & Security, Passcode, Apple Pencil, Siri. Notifications lists all 19 apps. Includes a settings search. Some switches (Siri, Apple Pencil, Slide Over, and others marked "demo") are visual only and reset when you leave the pane. |
+| Settings | 18 panes plus Apple Account: Wi-Fi, Bluetooth, Cellular, Notifications, Sounds, Focus, Screen Time, General (About, Software Update, Storage, Date & Time, Language & Region, Transfer or Reset), Display & Brightness, Home Screen & App Library, Multitasking & Gestures, Accessibility, Wallpaper, Battery, Privacy & Security, Passcode, Apple Pencil, Siri. Notifications lists all 19 apps. Includes a settings search. Some switches (Siri, Apple Pencil, the Multitasking switches, and others marked "demo") are visual only and reset when you leave the pane; use the ••• menu to start Split View and Slide Over. |
 | Safari | Real web browser. Loads real sites in a frame, with Back, Forward, Reload, Copy link, and Open in New Tab. Favorites open working sites (Wikipedia, Bing, Example, OpenStreetMap, Weather.gov). Text that is not a web address runs a Bing search. Sites that do not allow framing (apple.com, github.com, google.com, and others) show a notice with an **Open in New Tab** button. Other sites show a bar above the page with **Open in New Tab** in case the page stays blank. Needs a network connection. |
 | Messages | Live public chat with other people on this site. Pick a name, then send messages that appear for everyone in real time. Uses the free public HiveMQ MQTT test broker and shows up to 12 hours of recent messages. New messages arrive while the app is open. Also has three demo chats (Maya Chen, Dad, Design Team) that stay in your browser, with search and thread switching. |
 | Mail | Three-pane demo mailbox with Inbox, Sent, Drafts, and Trash. Read, mark unread, move to Trash, and compose new mail. Sample mail loads again when you reopen the app. |
@@ -59,7 +59,7 @@ npm run typecheck   # Type check only
 | Stocks | Seven made-up tickers with watchlist sparklines, a price chart, five time ranges, key stats, and news headlines. Sample data only. Not real market prices. |
 | Freeform | Draw on a canvas with 7 colors and 3 line sizes. Includes Undo and Clear. The drawing is saved in your browser. |
 | App Store | Demo storefront with Today and Top Apps tabs. **GET** changes to **OPEN** and shows a toast. No real downloads or payments. |
-| Tips | Nine tip cards that open Control Center, Split View, Search, Camera, Safari, Freeform, and settings panes. |
+| Tips | Ten tip cards that open Control Center, Split View, Slide Over, Search, Camera, Safari, Freeform, and settings panes. |
 | Photos | Generated SVG art plus real photos taken with Camera, in Library, Favorites, and Albums views, with a full-screen viewer. Camera photos can be deleted. |
 | Camera | Uses your device camera (asks for permission) with a live preview, shutter, camera flip, and a file picker fallback when no camera is found. Photos are scaled down and saved in Photos. The last 8 camera photos are kept, and older ones are removed when storage is low. |
 | Calculator | Working calculator with keyboard-style buttons. |
@@ -70,7 +70,7 @@ npm run typecheck   # Type check only
 
 ### Not included
 
-This demo does not have real Apple services or most device hardware. It has no App Store installs, Siri, Apple Account or iCloud sync, Microphone, video recording, FaceTime, Phone, real push notifications, Face ID or Touch ID, Slide Over, Stage Manager, or audio playback. Home Screen widgets show sample data and cannot be resized after you add them. Some features look like iOS but only show sample data.
+This demo does not have real Apple services or most device hardware. It has no App Store installs, Siri, Apple Account or iCloud sync, Microphone, video recording, FaceTime, Phone, real push notifications, Face ID or Touch ID, Stage Manager, or audio playback. Home Screen widgets show sample data and cannot be resized after you add them. Some features look like iOS but only show sample data.
 
 ## Data and privacy
 
