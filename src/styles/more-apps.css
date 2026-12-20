@@ -3168,15 +3168,6 @@ p.msg-join-note {
     font-size: 0.56rem;
   }
 
-  /* Music */
-  .music-layout {
-    grid-template-columns: 1fr;
-  }
-  .music-art {
-    max-width: 300px;
-    margin: 0 auto;
-  }
-
   /* Safari */
   .safari-start-cards {
     grid-template-columns: 1fr;

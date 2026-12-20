@@ -3,7 +3,7 @@
 A fan-made iPadOS-style experience that runs in the browser. Built with React, TypeScript, and Vite.
 
 > **Fan-made demo. Not affiliated with, endorsed by, or connected to Apple Inc.**
-> iPadOS and Apple are trademarks of Apple Inc. This project uses no Apple code, images, fonts, or other copyrighted assets. All icons, wallpapers, and photos are drawn with CSS and SVG.
+> iPadOS and Apple are trademarks of Apple Inc. This project uses no Apple code, images, fonts, or other copyrighted assets. All Apple-style icons, wallpapers, and photos are drawn with CSS and SVG. The Music app uses sample cover images from the fan-made SpotifyClone project (see Credits).
 
 ## Live demo
 
@@ -65,8 +65,12 @@ npm run typecheck   # Type check only
 | Calculator | Working calculator with keyboard-style buttons. |
 | Weather | Four cities with hourly and 7-day forecasts and a city picker. |
 | Clock | World Clock (real time zones), Alarms with toggles, and a working Stopwatch with laps. |
-| Music | Simulated player with play/pause, next/previous, shuffle, repeat, like, and progress. No audio plays. |
+| Music | Spotify-style demo ported from the fan-made [SpotifyClone](https://github.com/shubhamsinghshubham777/SpotifyClone) project: top bar with search, a collapsible library with filters, quick links, 10 playlist rows with show-all grids, and a simulated player with play/pause, next/previous, shuffle, repeat, save, progress, and volume. Works in full screen, Split View, and Slide Over. No audio plays. |
 | Calendar | Month grid, event list, and add/delete events. |
+
+### Credits
+
+The Music app layout and sample content are adapted from [SpotifyClone](https://github.com/shubhamsinghshubham777/SpotifyClone) by shubhamsinghshubham777. Its sample cover images are resized and stored in `public/music/`. This is a fan-made demo with no audio, and it is not affiliated with or endorsed by Spotify. All sample names and cover images belong to their respective owners. Spotify is a trademark of Spotify AB.
 
 ### Not included
 
@@ -78,7 +82,7 @@ This demo does not have real Apple services or most device hardware. It has no A
 - Messages live chat is public. Anyone who finds the chat topic can read it, and names are not verified, so anyone can post with any name. The broker keeps recent messages for up to 12 hours. Do not share private information in the live chat.
 - Sign-in is a mock form. The password is never stored.
 - Notes, events, demo Messages chats, Reminders, the Freeform sketch, camera photos (up to 8, scaled down to 1024 px), your chat name and random chat ID, account details, settings, the Home Screen layout (apps and widgets), and notifications are kept in your browser with `localStorage` under the key `ipados-web-state-v1`. Live chat messages are not stored in your browser.
-- Mail, Files, Stocks, and App Store use sample data that is not saved.
+- Mail, Files, Stocks, App Store, and Music use sample data that is not saved. Music plays no audio.
 - To erase everything, open **Settings → General → Transfer or Reset iPad → Erase All Content and Settings**, or clear site data in your browser.
 
 ## Deploy to GitHub Pages
@@ -107,4 +111,5 @@ src/
                      App Switcher, AppShell, UI
   apps/              The 19 apps and their metadata
   styles/            base.css (system UI), apps.css, and more-apps.css (app styles)
+public/music/        Sample cover images for the Music app (adapted from SpotifyClone)
 ```
