@@ -57,7 +57,7 @@ npm run typecheck   # Type check only
 | Notes | Create, edit, pin, search, and delete notes. Three sample notes are included. |
 | Reminders | Add, complete, and delete reminders. Saved in your browser. |
 | Files | Browse Recents, iCloud Drive, and On My iPad folders. Open text, PDF-style, and image sample files in a preview panel. Sample data only. |
-| Stocks | Seven made-up tickers with watchlist sparklines, a price chart, five time ranges, key stats, and news headlines. Sample data only. Not real market prices. |
+| Stocks | Real market data from Yahoo Finance through the free cors.dev proxy, with a watchlist saved in your browser, search for stocks, ETFs, indexes, and more, live sparklines, five chart ranges with a hover price, key stats, the last market time, and clickable news links. Refresh prices with the refresh button, or let them update every minute. Needs a network connection. Prices may be delayed. For information only. |
 | Freeform | Draw on a canvas with 7 colors and 3 line sizes. Includes Undo and Clear. The drawing is saved in your browser. |
 | App Store | Demo storefront with Today and Top Apps tabs. **GET** changes to **OPEN** and shows a toast. No real downloads or payments. |
 | Tips | Ten tip cards that open Control Center, Split View, Slide Over, Search, Camera, Safari, Freeform, and settings panes. |
@@ -73,9 +73,11 @@ npm run typecheck   # Type check only
 
 The Music app layout and sample content are adapted from [SpotifyClone](https://github.com/shubhamsinghshubham777/SpotifyClone) by shubhamsinghshubham777. Its sample cover images are resized and stored in `public/music/`. This is a fan-made demo with no audio, and it is not affiliated with or endorsed by Spotify. All sample names and cover images belong to their respective owners. Spotify is a trademark of Spotify AB.
 
+Stocks uses public market data from Yahoo Finance, fetched through the [cors.dev](https://cors.dev/) proxy. Yahoo Finance is a service of Yahoo, Inc. This project is not affiliated with or endorsed by Yahoo.
+
 ### Not included
 
-This demo does not have real Apple services or most device hardware. It has no App Store installs, Siri, Apple Account or iCloud sync, Microphone, video recording, FaceTime, Phone, real push notifications, Face ID or Touch ID, Stage Manager, or audio playback. Home Screen widgets show sample data and cannot be resized after you add them. Some features look like iOS but only show sample data. The touch keyboard is simulated: dictation does not work, and on a tablet the device's own on-screen keyboard can also open when you tap a field.
+This demo does not have real Apple services or most device hardware. It has no App Store installs, Siri, Apple Account or iCloud sync, Microphone, video recording, FaceTime, Phone, real push notifications, Face ID or Touch ID, Stage Manager, or audio playback. Home Screen widgets show sample data and cannot be resized after you add them. Some features look like iOS but only show sample data. Stocks shows market data for information only: it cannot buy or sell stocks, has no portfolio, and prices may be delayed or unavailable. The touch keyboard is simulated: dictation does not work, and on a tablet the device's own on-screen keyboard can also open when you tap a field.
 
 ## Data and privacy
 
@@ -83,7 +85,8 @@ This demo does not have real Apple services or most device hardware. It has no A
 - Messages live chat is public. Anyone who finds the chat topic can read it, and names are not verified, so anyone can post with any name. The broker keeps recent messages for up to 12 hours. Do not share private information in the live chat.
 - Sign-in is a mock form. The password is never stored.
 - Notes, events, demo Messages chats, Reminders, the Freeform sketch, camera photos (up to 8, scaled down to 1024 px), your chat name and random chat ID, account details, settings, the Home Screen layout (apps and widgets), and notifications are kept in your browser with `localStorage` under the key `ipados-web-state-v1`. Live chat messages are not stored in your browser.
-- Mail, Files, Stocks, App Store, and Music use sample data that is not saved. Music plays no audio.
+- Stocks loads live quotes, charts, search results, and news from Yahoo Finance through the public cors.dev proxy. Yahoo Finance and cors.dev receive network request details, such as your IP address, like any other website. Your Stocks watchlist is saved in your browser under the key `ipados-web-stocks-watchlist-v1`. Market data is for information only and is not for trading.
+- Mail, Files, App Store, and Music use sample data that is not saved. Music plays no audio.
 - To erase everything, open **Settings → General → Transfer or Reset iPad → Erase All Content and Settings**, or clear site data in your browser.
 
 ## Deploy to GitHub Pages
