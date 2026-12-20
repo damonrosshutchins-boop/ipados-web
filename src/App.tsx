@@ -62,7 +62,13 @@ export default function App() {
       {dim > 0.005 && <div className="brightness-layer" style={{ opacity: dim }} aria-hidden="true" />}
       {toastMsg && (
         <div className="toast" role="status">
-          {toastMsg}
+          {toastMsg.text}
+          {toastMsg.literal && (
+            <>
+              {' '}
+              <span data-no-i18n>{toastMsg.literal}</span>
+            </>
+          )}
         </div>
       )}
     </div>

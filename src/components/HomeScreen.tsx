@@ -167,8 +167,12 @@ export function HomeScreen() {
       : hiddenWidgets > 0 && hiddenApps > 0
         ? `${hiddenCount} items do not fit on this page. Apps stay in the App Library; remove an item to show the hidden widgets.`
         : hiddenWidgets > 0
-          ? `${hiddenWidgets === 1 ? '1 widget does not' : `${hiddenWidgets} widgets do not`} fit on this page. Remove an item to show ${hiddenWidgets === 1 ? 'it' : 'them'}.`
-          : `${hiddenCount === 1 ? '1 item does not' : `${hiddenCount} items do not`} fit on this page. Apps stay in the App Library.`;
+          ? hiddenWidgets === 1
+            ? '1 widget does not fit on this page. Remove an item to show the hidden widget.'
+            : `${hiddenWidgets} widgets do not fit on this page. Remove an item to show the hidden widgets.`
+          : hiddenCount === 1
+            ? '1 item does not fit on this page. Apps stay in the App Library.'
+            : `${hiddenCount} items do not fit on this page. Apps stay in the App Library.`;
   const onHomeIds = new Set<string>();
   for (const it of state.homeItems) if (it.type === 'app') onHomeIds.add(it.app);
 

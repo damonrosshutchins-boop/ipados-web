@@ -160,7 +160,7 @@ function Row({
 }: {
   title: string;
   subtitle?: string;
-  value?: string;
+  value?: ReactNode;
   onClick?: () => void;
   danger?: boolean;
   children?: ReactNode;
@@ -254,7 +254,7 @@ function AccountPane() {
           submitLabel="Sign In"
           onDone={(acc) => {
             update({ account: { signedIn: true, name: acc.name, email: acc.email } });
-            toast(`Signed in as ${acc.name}`);
+            toast('Signed in as', acc.name);
           }}
         />
       </div>
@@ -266,14 +266,14 @@ function AccountPane() {
       <div className="s-account-card">
         <div className="s-account-avatar">{initialsOf(state.account.name)}</div>
         <div className="s-account-card-text">
-          <b>{state.account.name}</b>
-          <span>{state.account.email}</span>
+          <b data-no-i18n>{state.account.name}</b>
+          <span data-no-i18n>{state.account.email}</span>
         </div>
         <span className="s-badge">Demo account</span>
       </div>
       <Group>
-        <Row title="Full Name" value={state.account.name} />
-        <Row title="Email" value={state.account.email} />
+        <Row title="Full Name" value={<span data-no-i18n>{state.account.name}</span>} />
+        <Row title="Email" value={<span data-no-i18n>{state.account.email}</span>} />
         <Row title="Account Type" value="Local demo" />
       </Group>
       <Group>
@@ -463,8 +463,9 @@ function NotificationsPane() {
         />
       </Group>
       <p className="s-note">
-        {state.notifications.length} {state.notifications.length === 1 ? 'notification' : 'notifications'} saved right
-        now. Toggle an app off to stop new alerts from it in this demo.
+        {state.notifications.length === 1
+          ? '1 notification saved right now. Toggle an app off to stop new alerts from it in this demo.'
+          : `${state.notifications.length} notifications saved right now. Toggle an app off to stop new alerts from it in this demo.`}
       </p>
     </>
   );
@@ -493,14 +494,14 @@ function SoundsPane() {
       <Group title="Sounds and Haptics">
         <Row
           title="Ringtone"
-          value={ringtone}
+          value={<span data-no-i18n>{ringtone}</span>}
           onClick={() => {
             const next = ringtone === 'Reflection' ? 'Opening' : ringtone === 'Opening' ? 'Apex' : 'Reflection';
             setRingtone(next);
-            toast(`Ringtone set to ${next}`);
+            toast('Ringtone set to', next);
           }}
         />
-        <Row title="Text Tone" value="Note" />
+        <Row title="Text Tone" value={<span data-no-i18n>Note</span>} />
         <Row title="Keyboard Clicks">
           <Toggle
             checked={state.keyboardClicks}

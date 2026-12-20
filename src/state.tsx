@@ -466,8 +466,8 @@ interface OSContextValue {
   clearNotifications: () => void;
   dismissNotification: (id: string) => void;
 
-  toast: (text: string) => void;
-  toastMsg: string | null;
+  toast: (text: string, literal?: string) => void;
+  toastMsg: { text: string; literal?: string } | null;
 }
 
 const OSContext = createContext<OSContextValue | null>(null);
@@ -485,7 +485,7 @@ export function OSProvider({ children }: { children: ReactNode }) {
     switcherOpen: false,
     lastLaunch: null,
   }));
-  const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const [toastMsg, setToastMsg] = useState<{ text: string; literal?: string } | null>(null);
   const toastTimer = useRef<number | undefined>(undefined);
 
   useEffect(() => {
@@ -503,8 +503,8 @@ export function OSProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  const toast = useCallback((text: string) => {
-    setToastMsg(text);
+  const toast = useCallback((text: string, literal?: string) => {
+    setToastMsg({ text, literal });
     window.clearTimeout(toastTimer.current);
     toastTimer.current = window.setTimeout(() => setToastMsg(null), 2600);
   }, []);

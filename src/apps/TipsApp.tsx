@@ -89,7 +89,7 @@ export function TipsApp() {
       id: 'real-web',
       icon: 'safari',
       title: 'Browse real websites',
-      text: 'Safari loads real web pages. Type an address or a search. Some sites open in a new tab instead.',
+      text: 'Safari loads real websites inside the browser. Type an address or a search.',
       action: 'Open Safari',
       run: () => openApp('safari'),
     },

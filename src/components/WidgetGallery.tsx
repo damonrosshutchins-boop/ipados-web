@@ -46,7 +46,9 @@ export function WidgetGallery({
   const hint = full
     ? `You can have up to ${MAX_HOME_WIDGETS} widgets on the Home Screen. Remove one first.`
     : newlyHidden > 0
-      ? `Adding this widget will push ${newlyHidden === 1 ? '1 item' : `${newlyHidden} items`} off this page. Apps stay in the App Library.`
+      ? newlyHidden === 1
+        ? 'Adding this widget will push 1 item off this page. Apps stay in the App Library.'
+        : `Adding this widget will push ${newlyHidden} items off this page. Apps stay in the App Library.`
       : 'New widgets go to the top left of the Home Screen. Drag items in edit mode to move them.';
 
   const selectKind = (next: WidgetKind, focus = false) => {

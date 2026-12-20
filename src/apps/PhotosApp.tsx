@@ -77,9 +77,6 @@ export function PhotosApp() {
   const viewerIndex = viewerId ? visible.findIndex((p) => p.id === viewerId) : -1;
   const viewer = viewerIndex >= 0 ? visible[viewerIndex] : null;
   const camInView = visible.filter((p) => p.src).length;
-  const subtitle = `${visible.length} ${visible.length === 1 ? 'item' : 'items'} · ${
-    camInView > 0 ? `${camInView} from Camera` : 'Generated artwork'
-  }`;
 
   const toggleFavorite = (id: string) => {
     update((s) => ({
@@ -127,7 +124,11 @@ export function PhotosApp() {
           )}
           <div>
             <h1>{title}</h1>
-            <p>{subtitle}</p>
+            <p>
+              {`${visible.length} ${visible.length === 1 ? 'item' : 'items'}`}
+              {' · '}
+              {camInView > 0 ? `${camInView} from Camera` : 'Generated artwork'}
+            </p>
           </div>
         </div>
         <Segmented<Tab>
@@ -247,7 +248,7 @@ export function PhotosApp() {
             </button>
           </div>
           <div className="photo-viewer-count">
-            {viewerIndex + 1} of {visible.length}
+            {`Photo ${viewerIndex + 1} of ${visible.length}`}
           </div>
         </div>
       )}

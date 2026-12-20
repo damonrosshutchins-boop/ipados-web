@@ -64,7 +64,7 @@ export function RemindersApp() {
           <div className="reminders-date">{formatDateLong(new Date())}</div>
           <h1>Reminders</h1>
           <p className="reminders-sub">
-            {open.length} open · {done.length} done · saved in this browser
+            {`${open.length} open · ${done.length} done · saved in this browser`}
           </p>
         </header>
 

@@ -215,7 +215,7 @@ export function CalendarApp() {
                     weekday: 'long',
                     month: 'long',
                     day: 'numeric',
-                  })}, ${list.length} events`}
+                  })}, ${list.length} ${list.length === 1 ? 'event' : 'events'}`}
                   aria-selected={isSelected}
                 >
                   <span className="cal-daynum">{d.getDate()}</span>

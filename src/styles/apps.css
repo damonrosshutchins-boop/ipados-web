@@ -4258,26 +4258,6 @@
   }
 }
 
-.safari-loading-bar {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 5;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, var(--accent));
-  animation: loadingBar 0.5s ease;
-}
-
-@keyframes loadingBar {
-  from {
-    transform: translateX(-100%);
-  }
-  to {
-    transform: translateX(0);
-  }
-}
-
 .safari-content {
   flex: 1;
   min-height: 0;

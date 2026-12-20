@@ -23,10 +23,14 @@ Open http://127.0.0.1:5180/ in your browser.
 Other scripts:
 
 ```bash
-npm run build       # Type check, then build to dist/
-npm run preview     # Serve the production build at http://127.0.0.1:4180/
-npm run typecheck   # Type check only
+npm run build        # Type check, then build to dist/
+npm run preview      # Serve the production build at http://127.0.0.1:4180/
+npm run typecheck    # Type check only
+npm run i18n:check   # Check language files and find UI text with no translation
+npm run i18n:rebuild # Add machine translations for new UI text to every language
 ```
+
+UI text is translated at run time from the English source text. Each file in `src/i18n/locales/` maps that text to one language. When you add or change UI text, run `npm run i18n:check`. It lists text with no translation and checks every `#` placeholder. Then run `npm run i18n:rebuild` to add machine translations for the new text. Rebuild needs a network connection. It never changes existing entries, so edited values stay as they are. After a rebuild, edit the new values to make them sound natural. Run `node scripts/i18n.mjs rebuild --dry-run` to preview the changes first.
 
 ## What is inside
 
@@ -51,7 +55,7 @@ npm run typecheck   # Type check only
 | App | What it does |
 | --- | --- |
 | Settings | 18 panes plus Apple Account: Wi-Fi, Bluetooth, Cellular, Notifications, Sounds, Focus, Screen Time, General (About, Software Update, Storage, Date & Time, Language & Region, Transfer or Reset), Display & Brightness, Home Screen & App Library, Multitasking & Gestures, Accessibility, Wallpaper, Battery, Privacy & Security, Passcode, Apple Pencil, Siri. Notifications lists all 19 apps. Includes a settings search. Some switches (Siri, Apple Pencil, the Multitasking switches, and others marked "demo") are visual only and reset when you leave the pane; use the ••• menu to start Split View and Slide Over. |
-| Safari | Real web browser. Loads real sites in a frame, with Back, Forward, Reload, Copy link, and Open in New Tab. Favorites open working sites (Wikipedia, Bing, Example, OpenStreetMap, Weather.gov). Text that is not a web address runs a Bing search. Sites that do not allow framing (apple.com, github.com, google.com, and others) show a notice with an **Open in New Tab** button. Other sites show a bar above the page with **Open in New Tab** in case the page stays blank. Needs a network connection. |
+| Safari | Real web browser. Type an address or a search, or tap a favorite. Websites load inside Safari in a sandboxed frame that cannot navigate the main ipados-web page. Has Back, Forward, Reload, Copy link, and Open in New Tab. Favorites: Wikipedia, Bing, Example, OpenStreetMap, Weather.gov. Text that is not a web address runs a Bing search. A bar above the page offers Open in New Tab in case the page stays blank. Needs a network connection. |
 | Messages | Live public chat with other people on this site. Pick a name, then send messages that appear for everyone in real time. Uses the free public HiveMQ MQTT test broker and shows up to 12 hours of recent messages. New messages arrive while the app is open. Also has three demo chats (Maya Chen, Dad, Design Team) that stay in your browser, with search and thread switching. |
 | Mail | Three-pane demo mailbox with Inbox, Sent, Drafts, and Trash. Read, mark unread, move to Trash, and compose new mail. Sample mail loads again when you reopen the app. |
 | Maps | OpenStreetMap embed with seven places and a place search (uses OpenStreetMap search). Needs a network connection. |
@@ -82,7 +86,7 @@ This demo does not have real Apple services or most device hardware. It has no A
 
 ## Data and privacy
 
-- Everything is a demo. It does not send data to Apple. Safari and Maps load real third-party websites in frames when you open them. Camera uses your device camera only after you allow it. The Messages live chat sends your chat name and messages to a free public MQTT test broker (HiveMQ) so other visitors can read them in real time.
+- Everything is a demo. It does not send data to Apple. Safari loads real third-party websites in a sandboxed frame inside the app, and Maps loads real maps in a frame, when you open them. Camera uses your device camera only after you allow it. The Messages live chat sends your chat name and messages to a free public MQTT test broker (HiveMQ) so other visitors can read them in real time.
 - Messages live chat is public. Anyone who finds the chat topic can read it, and names are not verified, so anyone can post with any name. The broker keeps recent messages for up to 12 hours. Do not share private information in the live chat.
 - Sign-in is a mock form. The password is never stored.
 - Notes, events, demo Messages chats, Reminders, the Freeform sketch, camera photos (up to 8, scaled down to 1024 px), your chat name and random chat ID, account details, settings, the Home Screen layout (apps and widgets), and notifications are kept in your browser with `localStorage` under the key `ipados-web-state-v1`. Live chat messages are not stored in your browser.
@@ -119,4 +123,5 @@ src/
   apps/              The 19 apps and their metadata
   styles/            base.css (system UI), apps.css, and more-apps.css (app styles)
 public/music/        Sample cover images for the Music app (adapted from SpotifyClone)
+scripts/i18n.mjs     Checks and rebuilds the language dictionaries
 ```

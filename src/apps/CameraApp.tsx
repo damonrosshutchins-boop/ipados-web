@@ -322,7 +322,7 @@ export function CameraApp() {
           {live && (
             <span className="camera-live">
               <span className="camera-live-dot" aria-hidden="true" />
-              Live
+              Live view
             </span>
           )}
         </div>

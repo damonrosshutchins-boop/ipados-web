@@ -8,7 +8,9 @@
     "dev": "vite --host 127.0.0.1 --port 5180",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 127.0.0.1 --port 4180",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "i18n:check": "node scripts/i18n.mjs check",
+    "i18n:rebuild": "node scripts/i18n.mjs rebuild"
   },
   "dependencies": {
     "mqtt": "^5.18.0",

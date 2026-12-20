@@ -56,7 +56,7 @@ export function MapsApp() {
         boundingbox?: [string, string, string, string];
       }>;
       if (!Array.isArray(data) || data.length === 0) {
-        toast(`No place found for "${q}"`);
+        toast('No place found for', `"${q}"`);
         return;
       }
       const r = data[0];
@@ -126,8 +126,8 @@ export function MapsApp() {
       <section className="maps-main">
         <header className="maps-bar">
           <div className="maps-bar-text">
-            <b>{place.name}</b>
-            <span>{place.detail}</span>
+            <b data-no-i18n={place.id === 'search' ? '' : undefined}>{place.name}</b>
+            <span data-no-i18n={place.id === 'search' ? '' : undefined}>{place.detail}</span>
           </div>
           <a className="maps-open" href={osmLink(place.lat, place.lon)} target="_blank" rel="noopener noreferrer">
             OpenStreetMap.org
@@ -136,7 +136,8 @@ export function MapsApp() {
         <iframe
           key={`${place.lat}-${place.lon}-${place.span}`}
           className="maps-frame"
-          title={`Map of ${place.name}`}
+          data-no-i18n={place.id === 'search' ? '' : undefined}
+          title={place.id === 'search' ? place.name : `Map of ${place.name}`}
           src={embedUrl(place.lat, place.lon, place.span)}
         />
         <div className="maps-foot">Map data © OpenStreetMap contributors</div>

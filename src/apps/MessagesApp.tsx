@@ -200,7 +200,7 @@ export function MessagesApp() {
     }
     update({ chatName: name });
     setNameDraft(name);
-    toast(`You joined the chat as ${name}`);
+    toast('You joined the chat as', name);
   };
 
   const saveName = () => {
@@ -212,14 +212,11 @@ export function MessagesApp() {
     update({ chatName: name });
     setNameDraft(name);
     setNameOpen(false);
-    toast(`Your chat name is now ${name}`);
+    toast('Your chat name is now', name);
   };
 
   const q = query.trim().toLowerCase();
   const liveLast: LiveMessage | null = live.length ? live[live.length - 1] : null;
-  const livePreview = liveLast
-    ? `${liveLast.mine ? 'You' : liveLast.name}: ${liveLast.text}`
-    : 'Say hello to everyone on this site.';
   const liveMatches =
     !q ||
     'everyone live chat public'.includes(q) ||
@@ -240,7 +237,7 @@ export function MessagesApp() {
 
   return (
     <div className="messages-app">
-      <span className="msg-sr" aria-live="polite">
+      <span className="msg-sr" aria-live="polite" data-no-i18n>
         {announce}
       </span>
       <aside className={`msg-sidebar ${mobileView === 'chat' ? 'mobile-hidden' : ''}`}>
@@ -278,8 +275,9 @@ export function MessagesApp() {
                   </span>
                   <span className="msg-thread-preview-row">
                     {liveLast ? (
-                      <span className="msg-thread-preview" data-no-i18n>
-                        {livePreview}
+                      <span className="msg-thread-preview">
+                        {liveLast.mine ? <span>You</span> : <span data-no-i18n>{liveLast.name}</span>}:{' '}
+                        <span data-no-i18n>{liveLast.text}</span>
                       </span>
                     ) : (
                       <span className="msg-thread-preview">Say hello to everyone on this site.</span>

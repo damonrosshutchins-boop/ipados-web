@@ -1212,7 +1212,9 @@ export function MusicApp() {
                 </div>
                 {podcastHits.length === 0 ? (
                   <div className="music-empty">
-                    <p>No podcasts match “{trimmed}”.</p>
+                    <p>
+                      No podcasts match “<span data-no-i18n>{trimmed}</span>”.
+                    </p>
                     <button
                       type="button"
                       className="music-clear"
@@ -1234,7 +1236,9 @@ export function MusicApp() {
               <div className="music-results">
                 {noSearchResults ? (
                   <div className="music-empty">
-                    <p>No results found for “{trimmed}”.</p>
+                    <p>
+                      No results found for “<span data-no-i18n>{trimmed}</span>”.
+                    </p>
                     <button
                       type="button"
                       className="music-clear"
@@ -1247,7 +1251,9 @@ export function MusicApp() {
                     </button>
                   </div>
                 ) : (
-                  <h2 className="music-results-title">Search results for “{trimmed}”</h2>
+                  <h2 className="music-results-title">
+                    Search results for “<span data-no-i18n>{trimmed}</span>”
+                  </h2>
                 )}
 
                 {quickHits.length > 0 && (
@@ -1471,7 +1477,7 @@ export function MusicApp() {
               step={1}
               value={volume}
               onChange={(e) => changeVolume(Number(e.target.value))}
-              aria-label="Volume"
+              aria-label="Volume slider"
               style={{ '--pct': `${volume}%` } as CSSProperties}
             />
           </div>

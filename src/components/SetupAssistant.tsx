@@ -218,7 +218,7 @@ export function SetupAssistant() {
                       ) : net.secured ? (
                         <LockIcon size={15} />
                       ) : (
-                        <span className="wifi-open">Open</span>
+                        <span className="wifi-open">Open network</span>
                       )}
                     </button>
                     {pending === net.ssid && !connected && (

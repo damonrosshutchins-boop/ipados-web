@@ -124,7 +124,7 @@ export function ControlCenter() {
             step={0.01}
             onChange={(v) => update({ volume: v })}
             icon={volume === 0 ? <VolumeMuteIcon size={18} /> : <VolumeIcon size={18} />}
-            ariaLabel="Volume"
+            ariaLabel="Volume slider"
           />
         </div>
 

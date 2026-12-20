@@ -116,6 +116,10 @@ function initialsOf(name: string): string {
   return (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase();
 }
 
+function isSeedMail(id: string): boolean {
+  return /^mail-\d+$/.test(id);
+}
+
 function fmtDate(ts: number): string {
   const d = new Date(ts);
   const now = new Date();
@@ -254,11 +258,15 @@ export function MailApp() {
               <span className="mail-dot" aria-hidden="true" />
               <span className="mail-row-main">
                 <span className="mail-row-top">
-                  <b>{m.from}</b>
+                  <b data-no-i18n={isSeedMail(m.id) ? undefined : ''}>{m.from}</b>
                   <small>{fmtDate(m.time)}</small>
                 </span>
-                <span className="mail-row-subject">{m.subject}</span>
-                <span className="mail-row-snippet">{m.body}</span>
+                <span className="mail-row-subject" data-no-i18n={isSeedMail(m.id) ? undefined : ''}>
+                  {m.subject}
+                </span>
+                <span className="mail-row-snippet" data-no-i18n={isSeedMail(m.id) ? undefined : ''}>
+                  {m.body}
+                </span>
               </span>
             </button>
           ))}
@@ -298,19 +306,25 @@ export function MailApp() {
               </button>
             </div>
             <div className="mail-reader-scroll">
-              <h2 className="mail-subject">{selected.subject}</h2>
+              <h2 className="mail-subject" data-no-i18n={isSeedMail(selected.id) ? undefined : ''}>
+                {selected.subject}
+              </h2>
               <div className="mail-from">
                 <span className="msg-avatar small" style={{ background: '#8e8e93' }}>
                   {initialsOf(selected.from)}
                 </span>
                 <div className="mail-from-text">
-                  <b>{selected.from}</b>
-                  <small>To: {selected.to}</small>
+                  <b data-no-i18n={isSeedMail(selected.id) ? undefined : ''}>{selected.from}</b>
+                  <small>
+                    To: <span data-no-i18n={isSeedMail(selected.id) ? undefined : ''}>{selected.to}</span>
+                  </small>
                 </div>
                 <span className="mail-date">{fmtDate(selected.time)}</span>
               </div>
               <div className="mail-body">
-                <p style={{ whiteSpace: 'pre-wrap' }}>{selected.body}</p>
+                <p style={{ whiteSpace: 'pre-wrap' }} data-no-i18n={isSeedMail(selected.id) ? undefined : ''}>
+                  {selected.body}
+                </p>
               </div>
             </div>
           </>

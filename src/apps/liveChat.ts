@@ -105,7 +105,7 @@ export function useLiveChat(chatId: string, liveActive: boolean) {
   }, [liveActive, messages.length]);
 
   useEffect(() => {
-    if (status === 'offline') setAnnounce('Live chat is offline. Trying to reconnect.');
+    if (status === 'offline') setAnnounce('Live chat is offline. Trying to reconnect…');
   }, [status]);
 
   const addIncoming = useCallback((m: Incoming) => {

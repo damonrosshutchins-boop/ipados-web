@@ -101,7 +101,11 @@ export function Spotlight() {
 
         {q && (
           <div className="spotlight-results">
-            {!hasResults && <div className="spotlight-empty">No Results for “{query.trim()}”</div>}
+            {!hasResults && (
+              <div className="spotlight-empty">
+                No Results for “<span data-no-i18n>{query.trim()}</span>”
+              </div>
+            )}
 
             {apps.length > 0 && (
               <SpotGroup title="Applications">
@@ -139,8 +143,10 @@ export function Spotlight() {
                       <AppIcon id="notes" size={38} />
                     </span>
                     <span>
-                      {n.title || 'New Note'}
-                      <small className="spot-sub">{n.body.slice(0, 60)}</small>
+                      {n.title ? <span data-no-i18n>{n.title}</span> : 'New Note'}
+                      <small className="spot-sub" data-no-i18n>
+                        {n.body.slice(0, 60)}
+                      </small>
                     </span>
                   </button>
                 ))}
@@ -184,7 +190,7 @@ export function Spotlight() {
                     <span className="spot-glyph">
                       <AppIcon id="calendar" size={38} />
                     </span>
-                    <span>{ev.title}</span>
+                    <span data-no-i18n={/^ev-\d+$/.test(ev.id) ? undefined : ''}>{ev.title}</span>
                     <small>{ev.date}</small>
                   </button>
                 ))}

@@ -165,7 +165,7 @@ function CalendarWidget({ size }: { size: WidgetSize }) {
             <>
               <span className={`ev-dot color-${next.color}`} />
               <span className="hw-cal-next-text">
-                <b>{next.title}</b>
+                <b data-no-i18n={/^ev-\d+$/.test(next.id) ? undefined : ''}>{next.title}</b>
                 <small>{formatHHMM(next.start, state.hour24)}</small>
               </span>
             </>
@@ -195,7 +195,7 @@ function CalendarWidget({ size }: { size: WidgetSize }) {
             <div key={ev.id} className="hw-cal-event">
               <span className={`ev-dot color-${ev.color}`} />
               <span className="hw-cal-event-text">
-                <b>{ev.title}</b>
+                <b data-no-i18n={/^ev-\d+$/.test(ev.id) ? undefined : ''}>{ev.title}</b>
                 <small>
                   {d.toLocaleDateString(getLocale(), { weekday: 'short', month: 'short', day: 'numeric' })} ·{' '}
                   {formatHHMM(ev.start, state.hour24)}
@@ -295,11 +295,15 @@ function NotesWidget({ size }: { size: WidgetSize }) {
   if (size === 'small') {
     return (
       <>
-        <div className="hw-notes-title">{latest.title || 'New Note'}</div>
+        <div className="hw-notes-title">
+          {latest.title ? <span data-no-i18n>{latest.title}</span> : 'New Note'}
+        </div>
         <div className="hw-notes-time">{formatRelative(latest.updatedAt, now.getTime())}</div>
         <div className="hw-notes-excerpt">
           {lines.slice(0, 4).map((l, i) => (
-            <p key={i}>{l}</p>
+            <p key={i} data-no-i18n>
+              {l}
+            </p>
           ))}
         </div>
       </>
@@ -309,11 +313,15 @@ function NotesWidget({ size }: { size: WidgetSize }) {
   return (
     <div className="hw-notes-wide">
       <div className="hw-notes-main">
-        <div className="hw-notes-title">{latest.title || 'New Note'}</div>
+        <div className="hw-notes-title">
+          {latest.title ? <span data-no-i18n>{latest.title}</span> : 'New Note'}
+        </div>
         <div className="hw-notes-time">{formatRelative(latest.updatedAt, now.getTime())}</div>
         <div className="hw-notes-excerpt">
           {lines.slice(0, 3).map((l, i) => (
-            <p key={i}>{l}</p>
+            <p key={i} data-no-i18n>
+              {l}
+            </p>
           ))}
         </div>
       </div>
@@ -321,7 +329,7 @@ function NotesWidget({ size }: { size: WidgetSize }) {
         <div className="hw-notes-list">
           {others.map((n) => (
             <div key={n.id} className="hw-notes-row">
-              <b>{n.title || 'New Note'}</b>
+              <b>{n.title ? <span data-no-i18n>{n.title}</span> : 'New Note'}</b>
               <small>{formatRelative(n.updatedAt, now.getTime())}</small>
             </div>
           ))}

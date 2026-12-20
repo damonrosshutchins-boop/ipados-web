@@ -20,7 +20,6 @@ interface Favorite {
   letter: string;
 }
 
-/* These real sites allow other pages to show them inside a frame. */
 const FAVORITES: Favorite[] = [
   {
     name: 'Wikipedia',
@@ -65,48 +64,6 @@ const READING_LIST = [
   { title: 'Web browser', url: 'https://en.wikipedia.org/wiki/Web_browser', note: 'Wikipedia' },
 ];
 
-/* Well-known sites that refuse to load inside a frame. */
-const BLOCKED_HOSTS = [
-  'apple.com',
-  'github.com',
-  'google.com',
-  'youtube.com',
-  'facebook.com',
-  'instagram.com',
-  'x.com',
-  'twitter.com',
-  'amazon.com',
-  'netflix.com',
-  'reddit.com',
-  'linkedin.com',
-  'tiktok.com',
-  'microsoft.com',
-  'yahoo.com',
-  'pinterest.com',
-  'whatsapp.com',
-  'zoom.us',
-  'dropbox.com',
-  'spotify.com',
-  'openai.com',
-  'chatgpt.com',
-  'duckduckgo.com',
-  'ecosia.org',
-  'ebay.com',
-  'twitch.tv',
-  'discord.com',
-  'stackoverflow.com',
-  'stackexchange.com',
-  'walmart.com',
-];
-
-/* Sites that are tested to load inside a frame. Other sites get a fallback bar. */
-const TRUSTED_HOSTS = ['wikipedia.org', 'bing.com', 'example.com', 'openstreetmap.org', 'weather.gov'];
-
-function isTrustedEmbed(url: string): boolean {
-  const host = hostOf(url);
-  return TRUSTED_HOSTS.some((b) => host === b || host.endsWith(`.${b}`));
-}
-
 function hostOf(url: string): string {
   try {
     return new URL(url).hostname.toLowerCase().replace(/^www\./, '');
@@ -115,24 +72,19 @@ function hostOf(url: string): string {
   }
 }
 
-function isBlocked(url: string): boolean {
-  const host = hostOf(url);
-  return BLOCKED_HOSTS.some((b) => host === b || host.endsWith(`.${b}`));
-}
-
 function prettyUrl(url: string): string {
   return url.replace(/^https?:\/\//i, '').replace(/\/$/, '');
 }
 
-/** Turn typed text into a web page: a URL if it looks like one, a Bing search if not. */
-function parseInput(raw: string): Page {
+/** Turn typed text into a web page URL: a URL if it looks like one, or a Bing search. */
+function parseInput(raw: string): string {
   const s = raw.trim();
-  if (/^https?:\/\//i.test(s)) return { kind: 'web', url: s };
+  if (/^https?:\/\//i.test(s)) return s;
   const looksLikeDomain =
     /^[a-z0-9-]+(\.[a-z0-9-]+)+(:\d+)?([/?#].*)?$/i.test(s) ||
     /^localhost(:\d+)?([/?#].*)?$/i.test(s);
-  if (looksLikeDomain) return { kind: 'web', url: `https://${s}` };
-  return { kind: 'web', url: `https://www.bing.com/search?q=${encodeURIComponent(s)}` };
+  if (looksLikeDomain) return `https://${s}`;
+  return `https://www.bing.com/search?q=${encodeURIComponent(s)}`;
 }
 
 function ExternalGlyph() {
@@ -198,9 +150,7 @@ function StartPage({ onOpen }: { onOpen: (url: string) => void }) {
             This browser loads real websites. Type an address or a search in the bar above.
           </p>
           <p className="safari-card-small">
-            Some sites, like apple.com and github.com, block other pages from showing them. Safari
-            Web shows a note for those. For other sites, if the page stays blank, use the Open in New
-            Tab button in the bar above the page.
+            Web pages load inside Safari. If a page stays blank, tap Open in New Tab in the bar above.
           </p>
         </section>
       </div>
@@ -212,69 +162,32 @@ function StartPage({ onOpen }: { onOpen: (url: string) => void }) {
   );
 }
 
-function BlockedPage({
-  url,
-  onBack,
-}: {
-  url: string;
-  onBack: () => void;
-}) {
-  const host = hostOf(url);
-  return (
-    <div className="safari-blocked">
-      <div className="safari-blocked-icon" aria-hidden="true">
-        <InfoIcon size={30} />
-      </div>
-      <h2>{host} opens in a new tab</h2>
-      <p>
-        This website does not let other pages show it inside a frame. You can open it in a new tab
-        with the button below, or go back and try another site.
-      </p>
-      <div className="safari-blocked-actions">
-        <a className="btn primary" href={url} target="_blank" rel="noopener noreferrer">
-          <ExternalGlyph />
-          <span>Open in New Tab</span>
-        </a>
-        <button type="button" className="btn ghost" onClick={onBack}>
-          Go Back
-        </button>
-      </div>
-      <p className="safari-blocked-url">{url}</p>
-    </div>
-  );
-}
-
 export function SafariApp() {
   const { toast } = useOS();
   const [history, setHistory] = useState<Page[]>([{ kind: 'start' }]);
   const [index, setIndex] = useState(0);
   const [address, setAddress] = useState('');
-  const [loading, setLoading] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   const current = history[index];
-  const blocked = current.kind === 'web' && isBlocked(current.url);
-  const showFallback = current.kind === 'web' && !blocked && !isTrustedEmbed(current.url);
 
   useEffect(() => {
-    if (current.kind === 'web') {
-      setAddress(prettyUrl(current.url));
-      setLoading(!isBlocked(current.url));
-    } else {
-      setAddress('');
-      setLoading(false);
-    }
-  }, [current, reloadKey]);
+    setAddress(current.kind === 'web' ? prettyUrl(current.url) : '');
+  }, [current]);
 
   const navigate = (p: Page) => {
     setHistory((h) => [...h.slice(0, index + 1), p]);
     setIndex(index + 1);
   };
 
+  const openWebsite = (url: string) => {
+    navigate({ kind: 'web', url });
+  };
+
   const go = (e: FormEvent) => {
     e.preventDefault();
     const raw = address.trim();
     if (!raw) return;
-    navigate(parseInput(raw));
+    openWebsite(parseInput(raw));
   };
 
   const back = () => {
@@ -287,6 +200,12 @@ export function SafariApp() {
 
   const reload = () => {
     if (current.kind === 'web') setReloadKey((k) => k + 1);
+  };
+
+  const openCurrent = () => {
+    if (current.kind === 'web') {
+      window.open(current.url, '_blank', 'noopener,noreferrer');
+    }
   };
 
   const share = () => {
@@ -302,12 +221,6 @@ export function SafariApp() {
       );
     } else {
       toast(url);
-    }
-  };
-
-  const openInNewTab = () => {
-    if (current.kind === 'web') {
-      window.open(current.url, '_blank', 'noopener,noreferrer');
     }
   };
 
@@ -350,7 +263,6 @@ export function SafariApp() {
             autoCapitalize="off"
             spellCheck={false}
           />
-          {loading && <span className="safari-spinner" aria-hidden="true" />}
         </form>
         <button
           type="button"
@@ -374,7 +286,7 @@ export function SafariApp() {
         <button
           type="button"
           className="safari-nav safari-nav-ext"
-          onClick={openInNewTab}
+          onClick={openCurrent}
           disabled={current.kind !== 'web'}
           aria-label="Open in new tab"
           title="Open in new tab"
@@ -382,28 +294,25 @@ export function SafariApp() {
           <ExternalGlyph />
         </button>
       </div>
-      {loading && <div className="safari-loading-bar" aria-hidden="true" />}
-      {showFallback && (
+
+      {current.kind === 'web' && (
         <div className="safari-fallback" role="note">
           <span>Page stays blank? Some sites block embedding.</span>
-          <button type="button" className="safari-fallback-btn" onClick={openInNewTab}>
+          <button type="button" className="safari-fallback-btn" onClick={openCurrent}>
             Open in New Tab
           </button>
         </div>
       )}
 
-      <div className={`safari-content ${current.kind === 'web' && !blocked ? 'safari-content-frame' : ''}`}>
-        {current.kind === 'start' && (
-          <StartPage onOpen={(url) => navigate({ kind: 'web', url })} />
-        )}
-        {current.kind === 'web' && blocked && <BlockedPage url={current.url} onBack={back} />}
-        {current.kind === 'web' && !blocked && (
+      <div className={`safari-content ${current.kind === 'web' ? 'safari-content-frame' : ''}`}>
+        {current.kind === 'start' && <StartPage onOpen={openWebsite} />}
+        {current.kind === 'web' && (
           <iframe
             key={`${current.url}-${reloadKey}`}
             src={current.url}
             className="safari-frame"
             title={`Web page: ${hostOf(current.url)}`}
-            onLoad={() => setLoading(false)}
+            sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-downloads"
             referrerPolicy="no-referrer-when-downgrade"
             allow="fullscreen; autoplay; encrypted-media; clipboard-write"
           />

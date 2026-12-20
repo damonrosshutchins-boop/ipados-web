@@ -101,7 +101,11 @@ export function NotesApp() {
             <h1>Notes</h1>
             <span className="notes-count">
               {notes.length} {notes.length === 1 ? 'note' : 'notes'}
-              {pinnedCount > 0 ? ` · ${pinnedCount} pinned` : ''}
+              {pinnedCount > 0
+                ? pinnedCount === 1
+                  ? ' · 1 pinned'
+                  : ` · ${pinnedCount} pinned`
+                : ''}
             </span>
           </div>
           <button type="button" className="icon-btn accent" onClick={newNote} aria-label="New note" title="New note">
