@@ -21,32 +21,35 @@ interface AppDefinition {
   suggested?: boolean;
   /** Dock position, from left to right. */
   dock?: number;
+  /** Order inside the App Library group. Unranked apps come after ranked ones. */
+  libraryRank?: number;
 }
 
 /**
  * The single app list. Array order is the default Home Screen order.
  * A new app also needs its glyph (AppIcon.tsx), its screen (apps/index.tsx),
- * and its `.app-icon-<id>` tile background (base.css).
+ * its `.app-icon-<id>` background, and its `.preview-<id>` App Switcher card
+ * style (both in base.css).
  */
 export const APPS = [
   { id: 'safari', name: 'Safari', keywords: 'safari browser web internet', suggested: true, dock: 1 },
   { id: 'messages', name: 'Messages', keywords: 'messages chat texting sms talk', category: 'Communication', suggested: true, dock: 2 },
   { id: 'mail', name: 'Mail', keywords: 'mail email inbox send messages', category: 'Communication', dock: 3 },
-  { id: 'maps', name: 'Maps', keywords: 'maps directions places location navigation', category: 'Information' },
+  { id: 'maps', name: 'Maps', keywords: 'maps directions places location navigation', category: 'Information', libraryRank: 4 },
   { id: 'notes', name: 'Notes', keywords: 'notes writing text memo', category: 'Productivity', suggested: true, dock: 4 },
   { id: 'reminders', name: 'Reminders', keywords: 'reminders lists tasks to do checklist', category: 'Productivity' },
   { id: 'files', name: 'Files', keywords: 'files documents folders storage drive', category: 'Productivity' },
-  { id: 'stocks', name: 'Stocks', keywords: 'stocks markets shares charts finance', category: 'Information' },
-  { id: 'freeform', name: 'Freeform', keywords: 'freeform draw sketch canvas whiteboard', category: 'Creativity' },
-  { id: 'appstore', name: 'App Store', keywords: 'app store apps download install', category: 'Utilities' },
-  { id: 'tips', name: 'Tips', keywords: 'tips help guide how to learn', category: 'Utilities' },
-  { id: 'photos', name: 'Photos', keywords: 'photos gallery pictures images camera roll', category: 'Creativity', dock: 5 },
-  { id: 'camera', name: 'Camera', keywords: 'camera photo picture take shot capture lens selfie', category: 'Creativity' },
-  { id: 'calendar', name: 'Calendar', keywords: 'calendar events schedule dates', category: 'Information' },
-  { id: 'calculator', name: 'Calculator', keywords: 'calculator math numbers', category: 'Utilities', dock: 7 },
-  { id: 'clock', name: 'Clock', keywords: 'clock alarm stopwatch timer world time', category: 'Utilities' },
-  { id: 'weather', name: 'Weather', keywords: 'weather forecast temperature rain', category: 'Information' },
-  { id: 'music', name: 'Music', keywords: 'music songs player playlist audio', category: 'Creativity', suggested: true, dock: 6 },
+  { id: 'stocks', name: 'Stocks', keywords: 'stocks markets shares charts finance', category: 'Information', libraryRank: 3 },
+  { id: 'freeform', name: 'Freeform', keywords: 'freeform draw sketch canvas whiteboard', category: 'Creativity', libraryRank: 3 },
+  { id: 'appstore', name: 'App Store', keywords: 'app store apps download install', category: 'Utilities', libraryRank: 3 },
+  { id: 'tips', name: 'Tips', keywords: 'tips help guide how to learn', category: 'Utilities', libraryRank: 4 },
+  { id: 'photos', name: 'Photos', keywords: 'photos gallery pictures images camera roll', category: 'Creativity', libraryRank: 1, dock: 5 },
+  { id: 'camera', name: 'Camera', keywords: 'camera photo picture take shot capture lens selfie', category: 'Creativity', libraryRank: 2 },
+  { id: 'calendar', name: 'Calendar', keywords: 'calendar events schedule dates', category: 'Information', libraryRank: 2 },
+  { id: 'calculator', name: 'Calculator', keywords: 'calculator math numbers', category: 'Utilities', libraryRank: 1, dock: 7 },
+  { id: 'clock', name: 'Clock', keywords: 'clock alarm stopwatch timer world time', category: 'Utilities', libraryRank: 2 },
+  { id: 'weather', name: 'Weather', keywords: 'weather forecast temperature rain', category: 'Information', libraryRank: 1 },
+  { id: 'music', name: 'Music', keywords: 'music songs player playlist audio', category: 'Creativity', libraryRank: 4, suggested: true, dock: 6 },
   { id: 'settings', name: 'Settings', keywords: 'settings preferences options system', category: 'System', dock: 8 },
 ] as const satisfies readonly AppDefinition[];
 
@@ -56,27 +59,38 @@ export interface AppMeta {
   id: AppId;
   name: string;
   keywords: string;
+}
+
+interface AppMetadata extends AppMeta {
   category: LibraryCategory | null;
   suggested: boolean;
   dock: number | null;
+  libraryRank: number | null;
 }
 
-export const APP_LIST: AppMeta[] = APPS.map((app) => ({
+const APP_META: AppMetadata[] = APPS.map((app) => ({
   id: app.id,
   name: app.name,
   keywords: app.keywords,
   category: 'category' in app ? app.category : null,
-  suggested: 'suggested' in app ? app.suggested : false,
+  suggested: 'suggested' in app && app.suggested,
   dock: 'dock' in app ? app.dock : null,
+  libraryRank: 'libraryRank' in app ? app.libraryRank : null,
 }));
 
-export const APP_IDS: AppId[] = APP_LIST.map((app) => app.id);
+export const APP_LIST: AppMeta[] = APP_META.map(({ id, name, keywords }) => ({
+  id,
+  name,
+  keywords,
+}));
+
+export const APP_IDS: AppId[] = APP_META.map((app) => app.id);
 
 export const APP_NAMES = Object.fromEntries(
-  APP_LIST.map((app) => [app.id, app.name]),
+  APP_META.map((app) => [app.id, app.name]),
 ) as Record<AppId, string>;
 
-export const DOCK_APPS: AppId[] = APP_LIST.flatMap((app) =>
+export const DOCK_APPS: AppId[] = APP_META.flatMap((app) =>
   app.dock === null ? [] : [{ id: app.id, dock: app.dock }],
 )
   .sort((a, b) => a.dock - b.dock)
@@ -85,11 +99,16 @@ export const DOCK_APPS: AppId[] = APP_LIST.flatMap((app) =>
 export const LIBRARY_CATEGORIES: Array<{ name: string; apps: AppId[] }> = [
   {
     name: 'Suggestions',
-    apps: APP_LIST.filter((app) => app.suggested).map((app) => app.id),
+    apps: APP_META.filter((app) => app.suggested).map((app) => app.id),
   },
   ...LIBRARY_CATEGORY_NAMES.map((name) => ({
     name,
-    apps: APP_LIST.filter((app) => app.category === name).map((app) => app.id),
+    apps: APP_META.filter((app) => app.category === name)
+      .sort(
+        (a, b) =>
+          (a.libraryRank ?? Number.MAX_SAFE_INTEGER) - (b.libraryRank ?? Number.MAX_SAFE_INTEGER),
+      )
+      .map((app) => app.id),
   })),
 ];
 
