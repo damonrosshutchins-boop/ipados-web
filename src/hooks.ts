@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { getLocale } from './i18n';
 
 export function useNow(intervalMs = 1000): Date {
   const [now, setNow] = useState(() => Date.now());
@@ -54,7 +55,7 @@ export function formatTime(date: Date, hour24: boolean, withSeconds = false): st
     hourCycle: hour24 ? 'h23' : 'h12',
   };
   if (withSeconds) opts.second = '2-digit';
-  return date.toLocaleTimeString('en-US', opts);
+  return date.toLocaleTimeString(getLocale(), opts);
 }
 
 export function formatHHMM(hhmm: string, hour24: boolean): string {
@@ -63,11 +64,11 @@ export function formatHHMM(hhmm: string, hour24: boolean): string {
 }
 
 export function formatDateLong(date: Date): string {
-  return date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+  return date.toLocaleDateString(getLocale(), { weekday: 'long', month: 'long', day: 'numeric' });
 }
 
 export function formatDateMedium(date: Date): string {
-  return date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+  return date.toLocaleDateString(getLocale(), { weekday: 'short', month: 'short', day: 'numeric' });
 }
 
 export function formatRelative(timestamp: number, now: number): string {

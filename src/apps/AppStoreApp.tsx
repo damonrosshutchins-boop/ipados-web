@@ -60,7 +60,7 @@ export function AppStoreApp() {
         <b>{app.name}</b>
         <small>{app.tagline}</small>
         <span>
-          {app.category} · ★ {app.rating.toFixed(1)} · {app.size}
+          {app.category} · ★ {app.rating.toFixed(1)} · <span data-no-i18n>{app.size}</span>
         </span>
       </div>
       {getButton(app)}
@@ -107,7 +107,7 @@ export function AppStoreApp() {
               <div className="as-feature-meta">
                 <span>Productivity</span>
                 <span>★ {featured.rating.toFixed(1)}</span>
-                <span>{featured.size}</span>
+                <span data-no-i18n>{featured.size}</span>
                 <span>Age 4+</span>
               </div>
             </section>

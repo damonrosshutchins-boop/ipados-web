@@ -5,6 +5,8 @@ import {
   type ReactNode,
 } from 'react';
 import { useOS } from '../state';
+import { LANGUAGES } from '../i18n/languages';
+import { getLocale } from '../i18n';
 import {
   APP_LIST,
   APP_NAMES,
@@ -461,7 +463,7 @@ function NotificationsPane() {
         />
       </Group>
       <p className="s-note">
-        {state.notifications.length} notification{state.notifications.length === 1 ? '' : 's'} saved right
+        {state.notifications.length} {state.notifications.length === 1 ? 'notification' : 'notifications'} saved right
         now. Toggle an app off to stop new alerts from it in this demo.
       </p>
     </>
@@ -581,18 +583,6 @@ const GENERAL_SUB_TITLES: Record<Exclude<GeneralSub, null>, string> = {
   language: 'Language & Region',
   reset: 'Transfer or Reset iPad',
 };
-
-const LANGUAGES = [
-  'English',
-  'Spanish',
-  'French',
-  'German',
-  'Italian',
-  'Chinese (Simplified)',
-  'Japanese',
-  'Korean',
-  'Portuguese',
-];
 
 const REGIONS = [
   'United States',
@@ -771,8 +761,8 @@ function GeneralPane({
               aria-label="Language"
             >
               {LANGUAGES.map((l) => (
-                <option key={l} value={l}>
-                  {l}
+                <option key={l.name} value={l.name} data-no-i18n>
+                  {l.label}
                 </option>
               ))}
             </select>
@@ -797,7 +787,9 @@ function GeneralPane({
           <Row title="Language" value={state.language} />
           <Row title="Region" value={state.region} />
         </Group>
-        <p className="s-note">Demo screens stay in English. These choices are saved with your settings.</p>
+        <p className="s-note">
+          The interface language changes right away. These choices are saved with your settings.
+        </p>
       </>
     );
   }
@@ -1073,7 +1065,7 @@ function WallpaperPane() {
       <div className="wallpaper-preview" style={{ background: wallpaperCss(state.wallpaper) }}>
         <span className="wp-time">9:41</span>
         <span className="wp-date">
-          {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
+          {new Date().toLocaleDateString(getLocale(), { weekday: 'long', month: 'long', day: 'numeric' })}
         </span>
         <div className="wp-dock" aria-hidden="true">
           <span />

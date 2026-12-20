@@ -42,7 +42,8 @@ npm run typecheck   # Type check only
 - **Control Center** (click the top-right of the status bar): Airplane mode, Wi-Fi, Bluetooth, cellular, brightness, volume, music, rotation lock, Do Not Disturb, screen mirroring, Low Power Mode, flashlight, timer, calculator, and camera shortcuts.
 - **Notification Center** (click the top-left of the status bar): Notifications with Clear All and per-item dismiss. Click a notification to open its app.
 - **Spotlight** (Dock Search): Finds apps, notes, settings panes, and events.
-- **Touch keyboard**: Tap or click any text field to open an iPad-style on-screen keyboard. It has a prediction bar, Shift and Caps Lock, 123 and #+= symbol pages, an emoji page, a contextual Return key (return, search, send, or go), hold-to-delete, and a hide key. Apps, modals, Spotlight, Split View, and Slide Over fit above the keyboard. Dictation is not included. A physical keyboard also works.
+- **Touch keyboard**: Tap or click any text field to open an iPad-style on-screen keyboard. It has a prediction bar, Shift and Caps Lock, 123 and #+= symbol pages, an emoji page, a contextual Return key (return, search, send, or go), hold-to-delete, and a hide key. Apps, modals, Spotlight, Split View, and Slide Over fit above the keyboard. Dictation is not included. A physical keyboard also works. Prediction words and key labels follow the selected language.
+- **Languages**: Choose English, Spanish, French, German, Italian, Simplified Chinese, Japanese, Korean, or Portuguese in the Setup Assistant or in **Settings → General → Language & Region**. The interface changes right away, and the choice is saved with your settings. Dates, times, and numbers use the selected language. Demo text such as sample mail, weather, Stocks labels, Settings panes, app controls, touch keyboard labels, and sample reminders, events, and demo chat messages is translated. App names in the language picker use native labels. Your own notes, reminders, events, chat messages, names, and other text you type stay exactly as entered. Live chat messages from other people, live market news, and real websites in Safari are not translated.
 - **Dark and light mode**, 8 CSS-gradient wallpapers, text size, bold text, reduce motion, 12/24-hour time, and more.
 
 ### Apps (19)
@@ -113,6 +114,8 @@ src/
   components/        Setup, Lock, Home, Home widgets, Widget gallery, Dock,
                      StatusBar, Control Center, Notification Center, Spotlight,
                      Touch keyboard, App Switcher, AppShell, UI
+  i18n/              Language list, runtime translation layer, and one lazy-loaded
+                     dictionary per language (English is the source text)
   apps/              The 19 apps and their metadata
   styles/            base.css (system UI), apps.css, and more-apps.css (app styles)
 public/music/        Sample cover images for the Music app (adapted from SpotifyClone)

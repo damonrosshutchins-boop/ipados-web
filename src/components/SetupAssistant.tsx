@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useOS } from '../state';
 import type { ThemeMode } from '../types';
 import { wallpaperCss } from '../wallpapers';
+import { LANGUAGES } from '../i18n/languages';
 import { SignInForm } from './SignInForm';
 import { PasscodePad } from './PasscodePad';
 import {
@@ -12,18 +13,6 @@ import {
 } from '../icons';
 
 const STEP_COUNT = 8;
-
-const LANGUAGES = [
-  { name: 'English', label: 'English' },
-  { name: 'Spanish', label: 'Español' },
-  { name: 'French', label: 'Français' },
-  { name: 'German', label: 'Deutsch' },
-  { name: 'Italian', label: 'Italiano' },
-  { name: 'Chinese (Simplified)', label: '简体中文' },
-  { name: 'Japanese', label: '日本語' },
-  { name: 'Korean', label: '한국어' },
-  { name: 'Portuguese', label: 'Português' },
-];
 
 const REGIONS = [
   'United States',
@@ -135,7 +124,7 @@ export function SetupAssistant() {
 
   const hideFooter = step === 6 && passStage !== 'done';
   const canContinue = !(step === 4 && !agreed);
-  const displayName = state.account.signedIn && state.account.name ? state.account.name : 'there';
+  const displayName = state.account.signedIn && state.account.name ? `, ${state.account.name}` : '';
   const appearanceLabel =
     state.theme === 'light' ? 'Light' : state.theme === 'dark' ? 'Dark' : 'Automatic';
 
@@ -157,9 +146,7 @@ export function SetupAssistant() {
             <span key={i} className={i === step ? 'active' : i < step ? 'done' : ''} />
           ))}
         </div>
-        <span className="setup-step-label">
-          Step {step + 1} of {STEP_COUNT}
-        </span>
+        <span className="setup-step-label">{`Step ${step + 1} of ${STEP_COUNT}`}</span>
       </div>
 
       <div className={`setup-body step-${step}`}>
@@ -173,9 +160,14 @@ export function SetupAssistant() {
                   key={l.name}
                   type="button"
                   className={`lang-option ${language === l.name ? 'selected' : ''}`}
-                  onClick={() => setLanguage(l.name)}
+                  onClick={() => {
+                    setLanguage(l.name);
+                    update({ language: l.name });
+                  }}
                 >
-                  <span className="lang-native">{l.label}</span>
+                  <span className="lang-native" data-no-i18n>
+                    {l.label}
+                  </span>
                   <span className="lang-en">{l.name}</span>
                   {language === l.name && <CheckIcon size={16} />}
                 </button>
@@ -183,7 +175,13 @@ export function SetupAssistant() {
             </div>
             <label className="field setup-region">
               <span>Region</span>
-              <select value={region} onChange={(e) => setRegion(e.target.value)}>
+              <select
+                value={region}
+                onChange={(e) => {
+                  setRegion(e.target.value);
+                  update({ region: e.target.value });
+                }}
+              >
                 {REGIONS.map((r) => (
                   <option key={r} value={r}>
                     {r}
@@ -191,7 +189,9 @@ export function SetupAssistant() {
                 ))}
               </select>
             </label>
-            <p className="fine-print">Demo screens stay in English. You can change these later in Settings.</p>
+            <p className="fine-print">
+              Demo screens switch to the language you pick. You can change this later in Settings.
+            </p>
           </div>
         )}
 
@@ -455,7 +455,7 @@ export function SetupAssistant() {
             <div className="setup-success welcome-mark">
               <CheckIcon size={30} />
             </div>
-            <h2 className="setup-title">Welcome to iPad, {displayName}</h2>
+            <h2 className="setup-title">Welcome to iPad{displayName}</h2>
             <p className="setup-lead">Your iPad is ready. Here is a quick look at what you set up.</p>
             <div className="summary-card">
               <div className="summary-row">

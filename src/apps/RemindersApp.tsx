@@ -3,6 +3,8 @@ import { useOS } from '../state';
 import { formatDateLong, uid } from '../hooks';
 import { CheckIcon, PlusIcon, TrashIcon } from '../icons';
 
+const isSeedReminder = (id: string) => /^rem-\d+$/.test(id);
+
 export function RemindersApp() {
   const { state, update, toast } = useOS();
   const [draft, setDraft] = useState('');
@@ -36,17 +38,19 @@ export function RemindersApp() {
         type="button"
         className={`reminder-check ${r.done ? 'checked' : ''}`}
         onClick={() => toggle(r.id)}
-        aria-label={r.done ? `Mark "${r.title}" as not done` : `Mark "${r.title}" as done`}
+        aria-label={r.done ? 'Mark as not done' : 'Mark as done'}
         aria-pressed={r.done}
       >
         {r.done && <CheckIcon size={13} />}
       </button>
-      <span className="reminder-title">{r.title}</span>
+      <span className="reminder-title" data-no-i18n={isSeedReminder(r.id) ? undefined : ''}>
+        {r.title}
+      </span>
       <button
         type="button"
         className="reminder-del"
         onClick={() => remove(r.id)}
-        aria-label={`Delete "${r.title}"`}
+        aria-label="Delete reminder"
       >
         <TrashIcon size={15} />
       </button>

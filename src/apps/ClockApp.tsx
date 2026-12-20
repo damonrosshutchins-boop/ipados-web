@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useOS } from '../state';
+import { getLocale } from '../i18n';
 import { dateKey, formatHHMM, useNow } from '../hooks';
 import { Segmented, Toggle } from '../components/ui';
 import { AlarmIcon, GlobeIcon, StopwatchIcon } from '../icons';
@@ -36,7 +37,7 @@ function tzDayLabel(tz: string, d: Date): string {
 }
 
 function tzTime(tz: string, d: Date, hour24: boolean): string {
-  return new Intl.DateTimeFormat('en-US', {
+  return new Intl.DateTimeFormat(getLocale(), {
     timeZone: tz,
     hour: 'numeric',
     minute: '2-digit',

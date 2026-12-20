@@ -9,6 +9,7 @@ import {
 } from 'react';
 import { Segmented } from '../components/ui';
 import { formatTime } from '../hooks';
+import { getLocale } from '../i18n';
 import { CheckIcon, MinusIcon, PlusIcon, SearchIcon, XIcon } from '../icons';
 import { useOS } from '../state';
 import {
@@ -77,12 +78,11 @@ function formatPrice(value: number, currency: string): string {
     return `${value.toFixed(digits)}${suffix}`;
   }
   try {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency,
+    const amount = new Intl.NumberFormat(getLocale(), {
       minimumFractionDigits: digits,
       maximumFractionDigits: digits,
     }).format(value);
+    return currency === 'USD' ? `$${amount}` : `${amount} ${currency}`;
   } catch {
     return `${value.toFixed(digits)} ${currency}`;
   }
@@ -103,7 +103,7 @@ function formatVolume(value: number | null): string {
   if (abs >= 1e9) return `${(value / 1e9).toFixed(2)}B`;
   if (abs >= 1e6) return `${(value / 1e6).toFixed(2)}M`;
   if (abs >= 1e3) return `${(value / 1e3).toFixed(1)}K`;
-  return value.toLocaleString('en-US');
+  return value.toLocaleString(getLocale());
 }
 
 function sameLocalDay(a: number, b: number): boolean {
@@ -117,7 +117,7 @@ function formatMarketTime(ms: number, hour24: boolean): string {
   if (sameLocalDay(ms, Date.now())) return time;
   const opts: Intl.DateTimeFormatOptions = { weekday: 'short', month: 'short', day: 'numeric' };
   if (date.getFullYear() !== now.getFullYear()) opts.year = 'numeric';
-  return `${date.toLocaleDateString('en-US', opts)}, ${time}`;
+  return `${date.toLocaleDateString(getLocale(), opts)}, ${time}`;
 }
 
 function formatRelativeTime(ms: number): string {
@@ -133,7 +133,7 @@ function formatRelativeTime(ms: number): string {
   const now = new Date();
   const opts: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric' };
   if (date.getFullYear() !== now.getFullYear()) opts.year = 'numeric';
-  return date.toLocaleDateString('en-US', opts);
+  return date.toLocaleDateString(getLocale(), opts);
 }
 
 function formatPointTime(ms: number, range: StockRange, hour24: boolean): string {
@@ -141,11 +141,11 @@ function formatPointTime(ms: number, range: StockRange, hour24: boolean): string
   if (range === '1D' || range === '1W') {
     const time = formatTime(date, hour24);
     if (range === '1D') return time;
-    return `${date.toLocaleDateString('en-US', { weekday: 'short' })} ${time}`;
+    return `${date.toLocaleDateString(getLocale(), { weekday: 'short' })} ${time}`;
   }
   const opts: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric' };
   if (range === '1Y') opts.year = 'numeric';
-  return date.toLocaleDateString('en-US', opts);
+  return date.toLocaleDateString(getLocale(), opts);
 }
 
 function sparkPath(values: number[]): string {
@@ -213,8 +213,6 @@ function PriceChart({
       ? `${line} L${coords[coords.length - 1][0].toFixed(1)},${bottom} L${coords[0][0].toFixed(1)},${bottom} Z`
       : '';
   const last = coords[coords.length - 1];
-  const lastPrice = points.length > 0 ? points[points.length - 1].price : 0;
-  const pct = baseline > 0 ? ((lastPrice - baseline) / baseline) * 100 : 0;
   const color = up ? '#1f9a45' : '#e0352b';
   const hoverPoint = hover !== null ? points[hover] : undefined;
   const hoverCoord = hover !== null ? coords[hover] : undefined;
@@ -242,9 +240,7 @@ function PriceChart({
         className="stocks-chart"
         preserveAspectRatio="none"
         role="img"
-        aria-label={`${data.symbol} price chart for ${label.toLowerCase()}, ${
-          up ? 'up' : 'down'
-        } ${Math.abs(pct).toFixed(2)} percent.`}
+        aria-label={`Price chart for ${data.symbol} · ${label}`}
       >
         <defs>
           <linearGradient id={`fill-${uid}`} x1="0" y1="0" x2="0" y2="1">

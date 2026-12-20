@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useOS } from '../state';
 import { uid } from '../hooks';
+import { getLocale } from '../i18n';
 import { ChevronLeftIcon, GlobeIcon, SearchIcon } from '../icons';
 import { Modal } from '../components/ui';
 import type { MessageThread } from '../types';
@@ -22,7 +23,7 @@ function initials(name: string): string {
 }
 
 function timeLabel(ts: number): string {
-  return new Date(ts).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+  return new Date(ts).toLocaleTimeString(getLocale(), { hour: 'numeric', minute: '2-digit' });
 }
 
 function dayLabel(ts: number): string {
@@ -33,7 +34,7 @@ function dayLabel(ts: number): string {
   const y = new Date(now);
   y.setDate(now.getDate() - 1);
   if (d.toDateString() === y.toDateString()) return 'Yesterday';
-  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  return d.toLocaleDateString(getLocale(), { month: 'short', day: 'numeric' });
 }
 
 function lastTime(t: MessageThread): number {
@@ -44,6 +45,8 @@ function lastText(t: MessageThread): string {
   const m = t.messages[t.messages.length - 1];
   return m ? m.text : 'No messages yet';
 }
+
+const isSeedMessage = (id: string) => /^m\d+$/.test(id);
 
 function SendGlyph() {
   return (
@@ -229,7 +232,7 @@ export function MessagesApp() {
   const liveSubtitle =
     conn === 'live'
       ? myName
-        ? `Live chat · You are ${myName}`
+        ? 'Live chat · Connected'
         : 'Live chat · Pick a name to join'
       : conn === 'connecting'
         ? 'Connecting to live chat…'
@@ -274,11 +277,17 @@ export function MessagesApp() {
                     <small>{liveLast ? dayLabel(liveLast.time) : connLabel}</small>
                   </span>
                   <span className="msg-thread-preview-row">
-                    <span className="msg-thread-preview">{livePreview}</span>
+                    {liveLast ? (
+                      <span className="msg-thread-preview" data-no-i18n>
+                        {livePreview}
+                      </span>
+                    ) : (
+                      <span className="msg-thread-preview">Say hello to everyone on this site.</span>
+                    )}
                     {unread > 0 && !isLive && (
                       <span
                         className="msg-unread"
-                        aria-label={`${unread} unread message${unread === 1 ? '' : 's'}`}
+                        aria-label={`${unread} ${unread === 1 ? 'unread message' : 'unread messages'}`}
                       >
                         {unread > 9 ? '9+' : unread}
                       </span>
@@ -291,23 +300,29 @@ export function MessagesApp() {
 
           <div className="msg-section-label">Demo chats</div>
           {shown.length === 0 && !q && <div className="msg-empty-list">No conversations found</div>}
-          {shown.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              className={`msg-thread-item ${t.id === activeId ? 'active' : ''}`}
-              onClick={() => openThread(t.id)}
-            >
-              <Avatar name={t.name} color={t.color} />
-              <span className="msg-thread-text">
-                <span className="msg-thread-top">
-                  <b>{t.name}</b>
-                  <small>{dayLabel(lastTime(t))}</small>
+          {shown.map((t) => {
+            const last = t.messages[t.messages.length - 1];
+            const protectPreview = !last || !isSeedMessage(last.id);
+            return (
+              <button
+                key={t.id}
+                type="button"
+                className={`msg-thread-item ${t.id === activeId ? 'active' : ''}`}
+                onClick={() => openThread(t.id)}
+              >
+                <Avatar name={t.name} color={t.color} />
+                <span className="msg-thread-text">
+                  <span className="msg-thread-top">
+                    <b>{t.name}</b>
+                    <small>{dayLabel(lastTime(t))}</small>
+                  </span>
+                  <span className="msg-thread-preview" data-no-i18n={protectPreview ? '' : undefined}>
+                    {lastText(t)}
+                  </span>
                 </span>
-                <span className="msg-thread-preview">{lastText(t)}</span>
-              </span>
-            </button>
-          ))}
+              </button>
+            );
+          })}
           {q && !liveMatches && shown.length === 0 && (
             <div className="msg-empty-list">No conversations found</div>
           )}
@@ -397,11 +412,13 @@ export function MessagesApp() {
                         className={`msg-line ${m.mine ? 'me' : 'them'} ${m.pending ? 'pending' : ''}`}
                       >
                         {showSender && (
-                          <span className="msg-sender" style={{ color: senderColor(m.cid) }}>
+                          <span className="msg-sender" style={{ color: senderColor(m.cid) }} data-no-i18n>
                             {m.name}
                           </span>
                         )}
-                        <div className="msg-bubble">{m.text}</div>
+                        <div className="msg-bubble" data-no-i18n>
+                          {m.text}
+                        </div>
                         <span className="msg-time">{m.pending ? 'Sending…' : timeLabel(m.time)}</span>
                       </div>
                     );
@@ -431,7 +448,9 @@ export function MessagesApp() {
             <div className="msg-scroll" ref={scrollRef}>
               {active.messages.map((m) => (
                 <div key={m.id} className={`msg-line ${m.fromMe ? 'me' : 'them'}`}>
-                  <div className="msg-bubble">{m.text}</div>
+                  <div className="msg-bubble" data-no-i18n={isSeedMessage(m.id) ? undefined : ''}>
+                    {m.text}
+                  </div>
                   <span className="msg-time">{timeLabel(m.time)}</span>
                 </div>
               ))}

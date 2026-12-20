@@ -8,6 +8,8 @@ import {
 } from 'react';
 import { useOS } from '../state';
 import { MicIcon } from '../icons';
+import { getLanguageCode } from '../i18n';
+import { KEYBOARD_SUGGESTIONS } from '../i18n/keyboardWords';
 
 /* A system-wide iPad-style on-screen keyboard. It opens when any text field
    takes focus and writes into that field, so it works in every app. */
@@ -186,14 +188,30 @@ function formatSuggestion(word: string, cap: boolean) {
   return cap ? word[0].toUpperCase() + word.slice(1) : word;
 }
 
+function suggestionSource(): string[] {
+  const code = getLanguageCode();
+  if (code === 'en') return WORD_SOURCE;
+  const local = KEYBOARD_SUGGESTIONS[code];
+  return local ? [...local, ...WORD_SOURCE] : WORD_SOURCE;
+}
+
+function defaultSuggestionWords(): string[] {
+  const code = getLanguageCode();
+  if (code === 'en') return DEFAULT_WORDS;
+  return KEYBOARD_SUGGESTIONS[code]?.slice(0, 3) ?? DEFAULT_WORDS;
+}
+
 function computeSuggestions(el: Editable): string[] {
   if (isNumericField(el) || el.type === 'password') return [];
+  const defaults = defaultSuggestionWords();
   const info = tokenBeforeCaret(el);
-  if (!info) return DEFAULT_WORDS.map((word) => formatSuggestion(word, false));
+  if (!info) return defaults.map((word) => formatSuggestion(word, false));
   const lower = info.word.toLowerCase();
   const cap = info.word[0] !== info.word[0].toLowerCase();
-  const matches = WORD_SOURCE.filter((word) => word !== lower && word.startsWith(lower)).slice(0, 3);
-  const fill = DEFAULT_WORDS.filter((word) => !matches.includes(word));
+  const matches = suggestionSource()
+    .filter((word) => word !== lower && word.startsWith(lower))
+    .slice(0, 3);
+  const fill = defaults.filter((word) => !matches.includes(word));
   return [...matches, ...fill].slice(0, 3).map((word) => formatSuggestion(word, cap));
 }
 
@@ -201,8 +219,10 @@ function returnKeyLabel(el: Editable): string {
   if (el instanceof HTMLTextAreaElement) return 'return';
   const label = `${el.placeholder} ${el.getAttribute('aria-label') ?? ''}`.toLowerCase();
   if (el.type === 'url' || el.inputMode === 'url') return 'go';
-  if (label.includes('message') || label.includes('write a message')) return 'send';
-  if (el.type === 'search' || label.includes('search')) return 'search';
+  if (/message|mensaje|nachricht|messaggio|信息|消息|メッセージ|메시지|mensagem/.test(label)) return 'send';
+  if (el.type === 'search' || /search|buscar|busca|recherch|suche|suchen|cerca|cercare|搜索|検索|검색|pesquis/.test(label)) {
+    return 'search';
+  }
   return 'return';
 }
 
@@ -272,7 +292,7 @@ const ChevronDownGlyph = () => (
 );
 
 export function TouchKeyboard() {
-  const { phase, toast } = useOS();
+  const { phase, toast, state } = useOS();
   const [active, setActive] = useState<Editable | null>(null);
   const [layer, setLayer] = useState<Layer>('letters');
   const [shift, setShift] = useState<Shift>('off');
@@ -347,6 +367,11 @@ export function TouchKeyboard() {
     setActive(null);
     resetModes();
   }, [phase, resetModes, stopRepeat]);
+
+  /* Refresh predictions when the interface language changes. */
+  useEffect(() => {
+    if (active) setSuggestions(computeSuggestions(active));
+  }, [state.language, active]);
 
   /* Keep the suggestion bar in step with typing and caret moves. */
   useEffect(() => {

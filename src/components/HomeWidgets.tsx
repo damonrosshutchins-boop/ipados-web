@@ -4,6 +4,7 @@ import type { WidgetKind, WidgetSize } from '../types';
 import { PhotoArt } from './PhotoArt';
 import { BatteryIcon, GridIcon, PencilIcon } from '../icons';
 import { WEATHER_CITIES, weatherIconChar } from '../apps/weatherData';
+import { getLocale } from '../i18n';
 
 /* ---------- Clock ---------- */
 
@@ -80,7 +81,7 @@ function ClockWidget({ size }: { size: WidgetSize }) {
       <div className="hw-clock-info">
         <div className="hw-clock-time">{formatTime(now, state.hour24)}</div>
         <div className="hw-clock-date">
-          {now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
+          {now.toLocaleDateString(getLocale(), { weekday: 'long', month: 'long', day: 'numeric' })}
         </div>
         <div className="hw-clock-city">Cupertino</div>
       </div>
@@ -92,7 +93,7 @@ function ClockWidget({ size }: { size: WidgetSize }) {
 
 function hourLabel(time: string, hour: number | null, hour24: boolean): string {
   if (time === 'Now' || hour === null) return time;
-  return new Date(2026, 0, 1, hour, 0).toLocaleTimeString('en-US', {
+  return new Date(2026, 0, 1, hour, 0).toLocaleTimeString(getLocale(), {
     hour: 'numeric',
     hourCycle: hour24 ? 'h23' : 'h12',
   });
@@ -149,8 +150,8 @@ function CalendarWidget({ size }: { size: WidgetSize }) {
   const upcoming = state.events
     .filter((e) => e.date >= todayK)
     .sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
-  const weekday = today.toLocaleDateString('en-US', { weekday: 'short' }).toUpperCase();
-  const month = today.toLocaleDateString('en-US', { month: 'long' });
+  const weekday = today.toLocaleDateString(getLocale(), { weekday: 'short' }).toUpperCase();
+  const month = today.toLocaleDateString(getLocale(), { month: 'long' });
 
   if (size === 'small') {
     const next = upcoming[0];
@@ -196,7 +197,7 @@ function CalendarWidget({ size }: { size: WidgetSize }) {
               <span className="hw-cal-event-text">
                 <b>{ev.title}</b>
                 <small>
-                  {d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })} ·{' '}
+                  {d.toLocaleDateString(getLocale(), { weekday: 'short', month: 'short', day: 'numeric' })} ·{' '}
                   {formatHHMM(ev.start, state.hour24)}
                 </small>
               </span>

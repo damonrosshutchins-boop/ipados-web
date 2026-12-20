@@ -3,6 +3,7 @@ import { useOS } from '../state';
 import { dateKey, formatHHMM, monthGrid, parseDateKey, uid, useNow } from '../hooks';
 import type { CalendarEvent } from '../types';
 import { Modal } from '../components/ui';
+import { getLocale } from '../i18n';
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
@@ -129,7 +130,7 @@ export function CalendarApp() {
     return map;
   }, [state.events]);
 
-  const monthTitle = new Date(viewYear, viewMonth, 1).toLocaleDateString('en-US', {
+  const monthTitle = new Date(viewYear, viewMonth, 1).toLocaleDateString(getLocale(), {
     month: 'long',
     year: 'numeric',
   });
@@ -147,7 +148,7 @@ export function CalendarApp() {
   };
 
   const selectedDate = parseDateKey(selectedKey);
-  const selectedLabel = selectedDate.toLocaleDateString('en-US', {
+  const selectedLabel = selectedDate.toLocaleDateString(getLocale(), {
     weekday: 'long',
     month: 'long',
     day: 'numeric',
@@ -172,7 +173,7 @@ export function CalendarApp() {
       <header className="calendar-head">
         <div className="calendar-title-wrap">
           <h1>{monthTitle}</h1>
-          <span className="calendar-today-label">{now.toLocaleDateString('en-US', { weekday: 'long' })}</span>
+          <span className="calendar-today-label">{now.toLocaleDateString(getLocale(), { weekday: 'long' })}</span>
         </div>
         <div className="calendar-nav">
           <button type="button" className="calendar-nav-btn" onClick={() => stepMonth(-1)} aria-label="Previous month">
@@ -210,7 +211,7 @@ export function CalendarApp() {
                     isSelected ? 'selected' : ''
                   }`}
                   onClick={() => setSelectedKey(k)}
-                  aria-label={`${d.toLocaleDateString('en-US', {
+                  aria-label={`${d.toLocaleDateString(getLocale(), {
                     weekday: 'long',
                     month: 'long',
                     day: 'numeric',
@@ -220,7 +221,11 @@ export function CalendarApp() {
                   <span className="cal-daynum">{d.getDate()}</span>
                   <span className="cal-cell-events">
                     {list.slice(0, 2).map((ev) => (
-                      <span key={ev.id} className={`cal-event color-${ev.color}`}>
+                      <span
+                        key={ev.id}
+                        className={`cal-event color-${ev.color}`}
+                        data-no-i18n={/^ev-\d+$/.test(ev.id) ? undefined : ''}
+                      >
                         {ev.title}
                       </span>
                     ))}
@@ -252,14 +257,14 @@ export function CalendarApp() {
               <div key={ev.id} className="calendar-event-row">
                 <span className={`cal-event-bar color-${ev.color}`} />
                 <div className="calendar-event-text">
-                  <b>{ev.title}</b>
+                  <b data-no-i18n={/^ev-\d+$/.test(ev.id) ? undefined : ''}>{ev.title}</b>
                   <small>{formatHHMM(ev.start, state.hour24)}</small>
                 </div>
                 <button
                   type="button"
                   className="icon-btn small"
                   onClick={() => deleteEvent(ev.id)}
-                  aria-label={`Delete ${ev.title}`}
+                  aria-label="Delete event"
                   title="Delete event"
                 >
                   <TrashIcon size={15} />

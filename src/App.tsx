@@ -13,9 +13,12 @@ import { AppSwitcher } from './components/AppSwitcher';
 import { HomeGesture } from './components/HomeGesture';
 import { Spotlight } from './components/Spotlight';
 import { TouchKeyboard } from './components/TouchKeyboard';
+import { LanguageLayer } from './i18n/LanguageLayer';
+import { setFormatLanguage } from './i18n';
 
 export default function App() {
   const { state, phase, toastMsg } = useOS();
+  setFormatLanguage(state.language);
   const systemDark = useMediaQuery('(prefers-color-scheme: dark)');
   const resolvedTheme = state.theme === 'auto' ? (systemDark ? 'dark' : 'light') : state.theme;
 
@@ -54,6 +57,7 @@ export default function App() {
       )}
 
       <TouchKeyboard />
+      <LanguageLayer />
 
       {dim > 0.005 && <div className="brightness-layer" style={{ opacity: dim }} aria-hidden="true" />}
       {toastMsg && (

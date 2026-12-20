@@ -16,6 +16,7 @@ import { Dock } from './Dock';
 import { WidgetVisual } from './HomeWidgets';
 import { WidgetGallery } from './WidgetGallery';
 import { WEATHER_CITIES } from '../apps/weatherData';
+import { getLocale } from '../i18n';
 import { GridIcon, MinusIcon, PencilIcon, PlusIcon, SearchIcon } from '../icons';
 
 const PAGE_LABELS = ['Today View', 'Home Screen', 'App Library'];
@@ -64,11 +65,11 @@ function CalendarWidget() {
     <div className="widget widget-calendar">
       <div className="widget-cal-top">
         <div>
-          <div className="widget-kicker red">{today.toLocaleDateString('en-US', { weekday: 'long' }).toUpperCase()}</div>
+                     <div className="widget-kicker red">{today.toLocaleDateString(getLocale(), { weekday: 'long' }).toUpperCase()}</div>
           <div className="widget-day">{today.getDate()}</div>
         </div>
         <div className="widget-cal-month">
-          {today.toLocaleDateString('en-US', { month: 'long' })}
+          {today.toLocaleDateString(getLocale(), { month: 'long' })}
           <small>Upcoming</small>
         </div>
       </div>
@@ -82,7 +83,7 @@ function CalendarWidget() {
               <div className="widget-event-text">
                 <b>{ev.title}</b>
                 <small>
-                  {d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })} ·{' '}
+                  {d.toLocaleDateString(getLocale(), { weekday: 'short', month: 'short', day: 'numeric' })} ·{' '}
                   {formatHHMM(ev.start, state.hour24)}
                 </small>
               </div>

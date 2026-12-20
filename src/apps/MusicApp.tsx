@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useOS } from '../state';
+import { formatLibraryDate } from '../i18n/dates';
 import {
   BellIcon,
   CheckIcon,
@@ -555,7 +556,11 @@ function PlaylistRow({
               type="button"
               className={`music-card${isCurrent ? ' is-current' : ''}`}
               onClick={() => onPlayTrack(card.track)}
-              aria-label={`${isPlayingThis ? 'Pause' : 'Play'} ${card.track.title} — ${card.caption}`}
+              aria-label={
+                isPlayingThis
+                  ? `Pause ${card.track.title} — ${card.caption}`
+                  : `Play ${card.track.title} — ${card.caption}`
+              }
               aria-current={isCurrent ? 'true' : undefined}
             >
               <span className="music-card-art">
@@ -857,7 +862,7 @@ export function MusicApp() {
         onMouseLeave={() => setGlowIndex(0)}
         onFocus={() => setGlowIndex(glow ?? 0)}
         onBlur={() => setGlowIndex(0)}
-        aria-label={`${isPlayingThis ? 'Pause' : 'Play'} ${track.title}`}
+        aria-label={isPlayingThis ? `Pause ${track.title}` : `Play ${track.title}`}
       >
         <img src={asset(track.image)} alt="" loading="lazy" decoding="async" draggable={false} />
         <span className="music-quick-title">{track.title}</span>
@@ -879,7 +884,7 @@ export function MusicApp() {
         type="button"
         className={`music-card music-podcast-card${isCurrent ? ' is-current' : ''}`}
         onClick={() => playTrack(track)}
-        aria-label={`${isPlayingThis ? 'Pause' : 'Play'} ${item.name}`}
+        aria-label={isPlayingThis ? `Pause ${item.name}` : `Play ${item.name}`}
         aria-current={isCurrent ? 'true' : undefined}
       >
         <span className="music-card-art">
@@ -1140,9 +1145,9 @@ export function MusicApp() {
                 const isPlayingThis = isCurrent && playing;
                 const meta = `${item.name} • ${item.type}${item.source ? ` • ${item.source}` : ''}${
                   item.datePlayed
-                    ? ` • Played ${item.datePlayed}`
+                    ? ` • Played ${formatLibraryDate(item.datePlayed)}`
                     : item.dateAdded
-                      ? ` • Added ${item.dateAdded}`
+                      ? ` • Added ${formatLibraryDate(item.dateAdded)}`
                       : ''
                 }`;
                 return (

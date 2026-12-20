@@ -1,11 +1,14 @@
 import { useState } from 'react';
 import { useOS } from '../state';
+import { getLocale } from '../i18n';
 import { WEATHER_CITIES, weatherIconChar } from './weatherData';
 
 function hourLabel(hour: number, hour24: boolean): string {
   if (hour24) return `${String(hour).padStart(2, '0')}:00`;
-  const h12 = hour % 12 === 0 ? 12 : hour % 12;
-  return `${h12} ${hour < 12 ? 'AM' : 'PM'}`;
+  return new Date(2026, 0, 1, hour, 0).toLocaleTimeString(getLocale(), {
+    hour: 'numeric',
+    hourCycle: 'h12',
+  });
 }
 
 export function WeatherApp() {

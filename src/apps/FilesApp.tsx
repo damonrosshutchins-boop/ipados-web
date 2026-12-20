@@ -205,7 +205,7 @@ export function FilesApp() {
           )}
           <h2>{title}</h2>
           <span className="files-count">
-            {items.length} item{items.length === 1 ? '' : 's'}
+            {items.length} {items.length === 1 ? 'item' : 'items'}
           </span>
         </header>
 

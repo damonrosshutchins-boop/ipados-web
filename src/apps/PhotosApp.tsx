@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useOS } from '../state';
 import { PhotoArt } from '../components/PhotoArt';
 import { Segmented } from '../components/ui';
+import { getLocale } from '../i18n';
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
@@ -15,7 +16,7 @@ type Tab = 'library' | 'favorites' | 'albums';
 
 function formatPhotoDate(iso: string): string {
   const [y, m, d] = iso.split('-').map(Number);
-  return new Date(y, (m || 1) - 1, d || 1, 12).toLocaleDateString('en-US', {
+  return new Date(y, (m || 1) - 1, d || 1, 12).toLocaleDateString(getLocale(), {
     month: 'long',
     day: 'numeric',
     year: 'numeric',

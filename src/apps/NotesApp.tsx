@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useOS } from '../state';
 import { uid } from '../hooks';
+import { getLocale } from '../i18n';
 import {
   ChevronLeftIcon,
   PencilIcon,
@@ -14,9 +15,9 @@ function formatNoteDate(ts: number): string {
   const d = new Date(ts);
   const now = new Date();
   if (d.toDateString() === now.toDateString()) {
-    return d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+    return d.toLocaleTimeString(getLocale(), { hour: 'numeric', minute: '2-digit' });
   }
-  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  return d.toLocaleDateString(getLocale(), { month: 'short', day: 'numeric' });
 }
 
 export function NotesApp() {
@@ -127,12 +128,16 @@ export function NotesApp() {
               onClick={() => selectNote(n.id)}
             >
               <div className="notes-item-top">
-                <span className="notes-item-title">{n.title || 'New Note'}</span>
+                <span className="notes-item-title" data-no-i18n>
+                  {n.title || 'New Note'}
+                </span>
                 {n.pinned && <PinIcon size={12} />}
               </div>
               <div className="notes-item-sub">
                 <span className="notes-item-date">{formatNoteDate(n.updatedAt)}</span>
-                <span className="notes-item-snippet">{n.body.split('\n')[0] || 'No additional text'}</span>
+                <span className="notes-item-snippet" data-no-i18n>
+                  {n.body.split('\n')[0] || 'No additional text'}
+                </span>
               </div>
             </button>
           ))}
@@ -155,7 +160,7 @@ export function NotesApp() {
                 <ChevronLeftIcon size={20} />
               </button>
               <span className="notes-toolbar-date">
-                {new Date(selected.updatedAt).toLocaleDateString('en-US', {
+                {new Date(selected.updatedAt).toLocaleDateString(getLocale(), {
                   month: 'long',
                   day: 'numeric',
                   year: 'numeric',

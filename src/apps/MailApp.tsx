@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useOS } from '../state';
 import { uid } from '../hooks';
+import { getLocale } from '../i18n';
 import { Modal } from '../components/ui';
 import { ChevronLeftIcon, PencilIcon, ReloadIcon, TrashIcon } from '../icons';
 
@@ -119,12 +120,12 @@ function fmtDate(ts: number): string {
   const d = new Date(ts);
   const now = new Date();
   if (d.toDateString() === now.toDateString()) {
-    return d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+    return d.toLocaleTimeString(getLocale(), { hour: 'numeric', minute: '2-digit' });
   }
   const y = new Date(now);
   y.setDate(now.getDate() - 1);
   if (d.toDateString() === y.toDateString()) return 'Yesterday';
-  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  return d.toLocaleDateString(getLocale(), { month: 'short', day: 'numeric' });
 }
 
 export function MailApp() {
@@ -238,7 +239,7 @@ export function MailApp() {
         <header className="mail-list-head">
           <h2>{BOXES.find((b) => b.id === box)?.name}</h2>
           <span>
-            {visible.length} message{visible.length === 1 ? '' : 's'}
+            {visible.length} {visible.length === 1 ? 'message' : 'messages'}
           </span>
         </header>
         <div className="mail-list">
@@ -309,9 +310,7 @@ export function MailApp() {
                 <span className="mail-date">{fmtDate(selected.time)}</span>
               </div>
               <div className="mail-body">
-                {selected.body.split('\n').map((p, i) => (
-                  <p key={i}>{p || '\u00A0'}</p>
-                ))}
+                <p style={{ whiteSpace: 'pre-wrap' }}>{selected.body}</p>
               </div>
             </div>
           </>

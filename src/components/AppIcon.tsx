@@ -1,6 +1,7 @@
 import { useId, type ComponentType } from 'react';
 import type { AppId } from '../types';
 import { useNow } from '../hooks';
+import { getLocale } from '../i18n';
 
 /* All icons are original SVG drawings. They are inspired by iPadOS, not copied
    from Apple. Each icon is drawn on a 64 x 64 grid. */
@@ -110,7 +111,7 @@ function ClockGlyph() {
 
 function CalendarGlyph() {
   const now = useNow(60000);
-  const weekday = now.toLocaleDateString('en-US', { weekday: 'short' }).toUpperCase();
+  const weekday = now.toLocaleDateString(getLocale(), { weekday: 'short' }).toUpperCase();
   const day = now.getDate();
   return (
     <svg viewBox="0 0 64 64" className="full" aria-hidden="true">
