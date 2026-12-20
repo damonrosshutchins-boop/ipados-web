@@ -12,6 +12,7 @@ import { NotificationCenter } from './components/NotificationCenter';
 import { AppSwitcher } from './components/AppSwitcher';
 import { HomeGesture } from './components/HomeGesture';
 import { Spotlight } from './components/Spotlight';
+import { TouchKeyboard } from './components/TouchKeyboard';
 
 export default function App() {
   const { state, phase, toastMsg } = useOS();
@@ -51,6 +52,8 @@ export default function App() {
           <Spotlight />
         </>
       )}
+
+      <TouchKeyboard />
 
       {dim > 0.005 && <div className="brightness-layer" style={{ opacity: dim }} aria-hidden="true" />}
       {toastMsg && (

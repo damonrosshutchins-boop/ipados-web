@@ -4958,3 +4958,286 @@ p {
     width: 54px;
   }
 }
+
+/* ---------- On-screen touch keyboard ---------- */
+
+.app-root.kb-open .app-layer,
+.app-root.kb-open .setup-screen,
+.app-root.kb-open .spotlight-layer,
+.app-root.kb-open .modal-backdrop {
+  bottom: var(--kb-height, 0px);
+}
+
+.app-root.kb-open .home-gesture {
+  z-index: 320;
+}
+
+.app-root.kb-open .modal-card {
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Slide Over sits inside the app layer, which already ends above the keyboard. */
+.app-root.kb-open .slide-over {
+  height: min(560px, calc(100% - 76px));
+}
+
+@media (max-width: 760px) {
+  .app-root.kb-open .slide-over {
+    height: min(520px, calc(100% - 68px));
+  }
+}
+
+.touch-keyboard {
+  --kb-key-h: clamp(36px, 5.4vh, 48px);
+  --kb-gap: clamp(5px, 0.8vh, 8px);
+  --kb-px: clamp(4px, 1.1vw, 12px);
+  --kb-bg: rgba(209, 209, 214, 0.92);
+  --kb-text: #111;
+  --kb-key-bg: rgba(255, 255, 255, 0.96);
+  --kb-key-text: #111;
+  --kb-special-bg: rgba(166, 166, 173, 0.88);
+  --kb-special-text: #111;
+  --kb-active-bg: #dedee3;
+  --kb-sep: rgba(60, 60, 67, 0.18);
+  --kb-note: rgba(60, 60, 67, 0.62);
+  --kb-shadow: rgba(0, 0, 0, 0.3);
+  --kb-hover: rgba(128, 128, 128, 0.14);
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 300;
+  display: flex;
+  flex-direction: column;
+  background: var(--kb-bg);
+  color: var(--kb-text);
+  border-top: 1px solid var(--kb-sep);
+  box-shadow: 0 -10px 34px rgba(0, 0, 0, 0.24);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: blur(28px) saturate(180%);
+  font-size: 16px;
+  line-height: 1.2;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.app-root[data-theme='dark'] .touch-keyboard {
+  --kb-bg: rgba(43, 43, 46, 0.94);
+  --kb-text: #fff;
+  --kb-key-bg: rgba(255, 255, 255, 0.24);
+  --kb-key-text: #fff;
+  --kb-special-bg: rgba(255, 255, 255, 0.13);
+  --kb-special-text: #fff;
+  --kb-active-bg: rgba(255, 255, 255, 0.4);
+  --kb-sep: rgba(255, 255, 255, 0.14);
+  --kb-note: rgba(235, 235, 245, 0.62);
+  --kb-shadow: rgba(0, 0, 0, 0.45);
+  --kb-hover: rgba(255, 255, 255, 0.12);
+}
+
+.touch-kb-suggest {
+  flex: none;
+  height: 38px;
+  display: flex;
+  align-items: stretch;
+  border-bottom: 1px solid var(--kb-sep);
+}
+
+.touch-kb-suggest-item {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0 10px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.touch-kb-suggest-item:hover,
+.touch-kb-suggest-item:active {
+  background: var(--kb-hover);
+}
+
+.touch-kb-suggest-item + .touch-kb-suggest-item {
+  border-left: 1px solid var(--kb-sep);
+}
+
+.touch-kb-suggest-item.emoji-quick {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.touch-kb-suggest-note {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--kb-note);
+}
+
+.touch-kb-keys {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kb-gap);
+  padding: 6px var(--kb-px) 0;
+}
+
+.touch-kb-row {
+  flex: none;
+  display: flex;
+  gap: var(--kb-gap);
+  height: var(--kb-key-h);
+}
+
+.touch-kb-row.r2 {
+  padding-inline: 4.5%;
+}
+
+.touch-kb-key {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: var(--kb-key-bg);
+  color: var(--kb-key-text);
+  font: inherit;
+  font-size: clamp(16px, 2.4vh, 21px);
+  font-weight: 400;
+  line-height: 1;
+  box-shadow: 0 1px 0 var(--kb-shadow);
+  touch-action: manipulation;
+  transition: background 0.08s ease, transform 0.08s ease, color 0.08s ease;
+}
+
+.touch-kb-key:active {
+  background: var(--kb-active-bg);
+  transform: scale(0.985);
+}
+
+.touch-kb-key.special {
+  background: var(--kb-special-bg);
+  color: var(--kb-special-text);
+  font-size: clamp(13px, 1.9vh, 16px);
+  font-weight: 500;
+}
+
+.touch-kb-key.action {
+  flex: 1.35 1 0;
+}
+
+.touch-kb-key.space {
+  flex: 4.2 1 0;
+  font-size: clamp(12px, 1.7vh, 14px);
+  font-weight: 500;
+}
+
+.touch-kb-key.return {
+  flex: 2 1 0;
+  font-size: clamp(13px, 1.9vh, 16px);
+  font-weight: 500;
+}
+
+.touch-kb-key.special:active {
+  background: var(--kb-active-bg);
+  color: var(--kb-special-text);
+}
+
+.touch-kb-key.is-active {
+  background: #fff;
+  color: #111;
+}
+
+.touch-kb-key.is-active:active {
+  background: #fff;
+  color: #111;
+}
+
+.touch-kb-caps-dot {
+  position: absolute;
+  bottom: 5px;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.touch-kb-emoji {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: var(--kb-gap) 2px;
+}
+
+.touch-kb-emoji .touch-kb-key {
+  height: var(--kb-key-h);
+  background: transparent;
+  box-shadow: none;
+  font-size: clamp(21px, 3.2vh, 29px);
+  border-radius: 8px;
+}
+
+.touch-kb-emoji .touch-kb-key:active {
+  background: var(--kb-hover);
+  transform: scale(1.08);
+}
+
+.touch-kb-strip {
+  position: relative;
+  flex: none;
+  height: 26px;
+}
+
+.touch-kb-dismiss {
+  position: absolute;
+  top: 2px;
+  right: 12px;
+  width: 38px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--kb-text);
+  opacity: 0.72;
+}
+
+.touch-kb-dismiss:hover,
+.touch-kb-dismiss:active {
+  opacity: 1;
+  background: var(--kb-hover);
+}
+
+@media (max-height: 560px) {
+  .touch-keyboard {
+    --kb-key-h: 34px;
+    --kb-gap: 4px;
+  }
+  .touch-kb-suggest {
+    height: 32px;
+  }
+  .touch-kb-strip {
+    height: 20px;
+  }
+  .touch-kb-keys {
+    padding-top: 4px;
+  }
+}

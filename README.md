@@ -42,6 +42,7 @@ npm run typecheck   # Type check only
 - **Control Center** (click the top-right of the status bar): Airplane mode, Wi-Fi, Bluetooth, cellular, brightness, volume, music, rotation lock, Do Not Disturb, screen mirroring, Low Power Mode, flashlight, timer, calculator, and camera shortcuts.
 - **Notification Center** (click the top-left of the status bar): Notifications with Clear All and per-item dismiss. Click a notification to open its app.
 - **Spotlight** (Dock Search): Finds apps, notes, settings panes, and events.
+- **Touch keyboard**: Tap or click any text field to open an iPad-style on-screen keyboard. It has a prediction bar, Shift and Caps Lock, 123 and #+= symbol pages, an emoji page, a contextual Return key (return, search, send, or go), hold-to-delete, and a hide key. Apps, modals, Spotlight, Split View, and Slide Over fit above the keyboard. Dictation is not included. A physical keyboard also works.
 - **Dark and light mode**, 8 CSS-gradient wallpapers, text size, bold text, reduce motion, 12/24-hour time, and more.
 
 ### Apps (19)
@@ -74,7 +75,7 @@ The Music app layout and sample content are adapted from [SpotifyClone](https://
 
 ### Not included
 
-This demo does not have real Apple services or most device hardware. It has no App Store installs, Siri, Apple Account or iCloud sync, Microphone, video recording, FaceTime, Phone, real push notifications, Face ID or Touch ID, Stage Manager, or audio playback. Home Screen widgets show sample data and cannot be resized after you add them. Some features look like iOS but only show sample data.
+This demo does not have real Apple services or most device hardware. It has no App Store installs, Siri, Apple Account or iCloud sync, Microphone, video recording, FaceTime, Phone, real push notifications, Face ID or Touch ID, Stage Manager, or audio playback. Home Screen widgets show sample data and cannot be resized after you add them. Some features look like iOS but only show sample data. The touch keyboard is simulated: dictation does not work, and on a tablet the device's own on-screen keyboard can also open when you tap a field.
 
 ## Data and privacy
 
@@ -108,7 +109,7 @@ src/
   icons.tsx          SVG icon set
   components/        Setup, Lock, Home, Home widgets, Widget gallery, Dock,
                      StatusBar, Control Center, Notification Center, Spotlight,
-                     App Switcher, AppShell, UI
+                     Touch keyboard, App Switcher, AppShell, UI
   apps/              The 19 apps and their metadata
   styles/            base.css (system UI), apps.css, and more-apps.css (app styles)
 public/music/        Sample cover images for the Music app (adapted from SpotifyClone)
